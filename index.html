@@ -205,16 +205,6 @@
     .artist-chip img { width: 22px; height: 22px; border-radius: 999px; object-fit: cover; background: var(--surface-2); }
     .artist-chip.active { background: rgba(255, 85, 0, 0.15); color: #fff; border-color: var(--accent); font-weight: 600; }
 
-    .artist-tabs-bar {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
-      padding: 4px; border-radius: 12px; margin: 14px 0 16px;
-    }
-    .artist-tab-btn { padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 600; color: var(--muted); transition: all 0.15s ease; }
-    .artist-tab-btn.active { background: var(--surface-2); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
-    .artist-panel { display: none; }
-    .artist-panel.active { display: block; }
-
     .artist-directory-card {
       display: flex; align-items: center; gap: 12px; padding: 12px;
       border-radius: 14px; background: var(--surface); border: 1px solid rgba(255,255,255,0.08);
@@ -237,7 +227,7 @@
     .sc-follow-btn.following { background: rgba(255, 85, 0, 0.14); color: var(--accent); }
 
     .artist-bio { font-size: 14px; line-height: 1.5; color: #d4d4d8; margin-bottom: 16px; white-space: pre-wrap; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 14px; }
-    .archive-section-title { font-size: 16px; font-weight: 700; margin: 16px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .archive-section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; display: flex; align-items: center; justify-content: space-between; }
     .spotlight-card { width: 128px; flex-shrink: 0; text-align: left; }
     .spotlight-cover { width: 128px; height: 128px; object-fit: cover; border-radius: 10px; background: #18181b; border: 1px solid var(--border); display: block; margin-bottom: 6px; }
     .spotlight-title { font-size: 12px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -281,7 +271,6 @@
     .artist-preview-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
     .artist-preview-card img { width: 46px; height: 46px; border-radius: 999px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
 
-    /* Tarjeta compacta de estado reciente con foto y datos del álbum/pista (sin portal ni buzón) */
     .status-popover-card {
       width: 100%; max-width: 344px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
@@ -479,7 +468,7 @@
   <section class="artist-view" id="artistView">
     <div class="behind-top">
       <button id="backFromArtistBtn" type="button" aria-label="Volver"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
-      <span style="font-size:14px;font-weight:700;">Estudio de artista</span>
+      <span style="font-size:14px;font-weight:700;">Artista</span>
       <div style="display:flex;gap:8px;align-items:center;">
         <button id="artistEditProfileBtn" type="button" class="ghost-btn">Editar</button>
         <button id="artistViewAddBtn" type="button" style="font-size:12px;color:var(--accent);font-weight:700;">+ Artista</button>
@@ -508,35 +497,16 @@
         <div class="archive-cta-row">
           <button id="playAllBtn" class="sc-play-all-btn" type="button"><svg class="icon-svg-fill" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg><span>Reproducir todo</span></button>
           <button id="followArtistBtn" class="sc-follow-btn" type="button">Seguir</button>
-          <button id="openArtistActivityBtn" class="ghost-btn" type="button">Actividad</button>
         </div>
 
-        <div class="artist-tabs-bar" role="tablist">
-          <button type="button" class="artist-tab-btn active" data-atab="overview">Resumen</button>
-          <button type="button" class="artist-tab-btn" data-atab="tracks">Pistas</button>
-          <button type="button" class="artist-tab-btn" data-atab="albums">Álbumes</button>
-          <button type="button" class="artist-tab-btn" data-atab="activity">Actividad</button>
-        </div>
+        <p id="artistProfileBio" class="artist-bio"></p>
 
-        <div class="artist-panel active" id="apanel-overview">
-          <p id="artistProfileBio" class="artist-bio"></p>
-          <div id="artistAlbumsSection" style="display:none;"><div class="archive-section-title"><span>Álbumes / EPs</span></div><div class="spotlight-strip" id="artistAlbumsList"></div></div>
-          <div id="spotlightSection" style="display:none;"><div class="archive-section-title"><span>Fijadas en spotlight</span></div><div class="spotlight-strip" id="spotlightList"></div></div>
-          <div class="archive-section-title"><span>Pistas populares</span></div>
-          <div id="popularTracksList"></div>
-        </div>
-
-        <div class="artist-panel" id="apanel-tracks">
-          <div id="artistTracksList"></div>
-        </div>
-
-        <div class="artist-panel" id="apanel-albums">
-          <div id="artistAlbumsGridList" class="home-cards-strip" style="flex-wrap:wrap;"></div>
-        </div>
-
-        <div class="artist-panel" id="apanel-activity">
-          <div id="artistProfileActivityList"></div>
-        </div>
+        <div id="spotlightSection" style="display:none;"><div class="archive-section-title"><span>Fijadas en spotlight</span></div><div class="spotlight-strip" id="spotlightList"></div></div>
+        <div class="archive-section-title"><span>Pistas populares</span></div>
+        <div id="popularTracksList"></div>
+        <div class="archive-section-title"><span>Pistas</span></div>
+        <div id="artistTracksList"></div>
+        <div id="artistAlbumsSection" style="display:none;"><div class="archive-section-title"><span>Álbumes</span></div><div class="spotlight-strip" id="artistAlbumsList"></div></div>
       </div>
     </div>
   </section>
@@ -745,7 +715,7 @@
     let accounts = {};
     let activeAccountId = "default";
     let currentIdx = -1, activeArtistKey = "", activeAlbumId = "", editingProfileKey = "", editingAlbumId = "";
-    let activeArtistTab = "overview", activeHubTab = "artists";
+    let activeHubTab = "artists";
     let isPlaying = false, isSaved = false, shuffleOn = false, repeatMode = "none";
     let zoomLevel = 1.3, currentTime = 0, activeNav = "inicio", isPlayerExpanded = false, searchQuery = "";
     let pendingTrackAudioFile = null, waveW = 0, waveH = 0, waveRefH = 0, isScrubbing = false;
@@ -909,36 +879,10 @@
       return formatRelativeOrDate(item && item.at);
     }
 
-    function renderActivityFeed(container, artistKey) {
-      const list = getArtistActivityList(artistKey);
-      if (!list.length) {
-        container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin actividad registrada.</div>';
-        return;
-      }
-      container.innerHTML = list.map((item, i) => {
-        const prof = ensureArtistProfile(item.artist);
-        return `
-          <button type="button" class="comment-item" data-act-idx="${i}" style="width:100%;text-align:left;">
-            <div style="min-width:0;">
-              <div style="font-size:13px;font-weight:600;">
-                ${escapeHtml(prof.name || item.artist)} <span style="color:var(--muted);font-weight:400;">${escapeHtml(item.label)}</span>
-                ${item.title ? ` · <span style="color:var(--accent);">${escapeHtml(item.title)}</span>` : ""}
-              </div>
-            </div>
-            <span style="font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatActivityDate(item))}</span>
-          </button>
-        `;
-      }).join("");
-      container.querySelectorAll("[data-act-idx]").forEach((btn) => {
-        btn.onclick = () => openActivityModal(artistKey, Number(btn.dataset.actIdx || 0));
-      });
-    }
-
     function closeActivityModal() {
       $("activityModal").classList.remove("open");
     }
 
-    // Círculo + foto de perfil + portada y datos del álbum/pista (sin portal ni buzón)
     function openActivityModal(artistKey, itemIdx = 0) {
       const resolvedKey = findArtistKeyByHandleOrName(artistKey) || artistKey;
       if (!resolvedKey) return;
@@ -1361,12 +1305,6 @@
       }
     }
 
-    function setArtistTab(tabName) {
-      activeArtistTab = tabName;
-      document.querySelectorAll(".artist-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.atab === tabName));
-      document.querySelectorAll(".artist-panel").forEach((p) => p.classList.toggle("active", p.id === `apanel-${tabName}`));
-    }
-
     function renderArtistProfile() {
       const keys = getArtistKeys(); if (!activeArtistKey && keys.length) activeArtistKey = keys[0];
       const profile = ensureArtistProfile(activeArtistKey);
@@ -1392,19 +1330,12 @@
       $("artistProfileBio").textContent = profile.bio || "Sin biografía todavía.";
       $("followArtistBtn").classList.toggle("following", Boolean(profile.following)); $("followArtistBtn").textContent = profile.following ? "Siguiendo" : "Seguir";
       $("behindFollowBtn").classList.toggle("following", Boolean(profile.following)); $("behindFollowBtn").textContent = profile.following ? "Siguiendo" : "Seguir";
-      renderActivityFeed($("artistProfileActivityList"), activeArtistKey);
-      $("artistAlbumsSection").style.display = artistAlbums.length ? "block" : "none";
-      if (artistAlbums.length) {
-        renderAlbumCards($("artistAlbumsList"), artistAlbums);
-        renderAlbumCards($("artistAlbumsGridList"), artistAlbums);
-      } else {
-        $("artistAlbumsGridList").innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin álbumes ni EPs.</div>';
-      }
       const pinned = artistTracks.filter((tr) => tr.spotlight), spotList = $("spotlightList"); spotList.innerHTML = ""; $("spotlightSection").style.display = pinned.length ? "block" : "none";
       pinned.forEach((tr) => { const idx = tracks.indexOf(tr), c = document.createElement("button"); c.type = "button"; c.className = "spotlight-card"; c.innerHTML = `<img class="spotlight-cover" src="${escapeHtml(tr.cover || tr.bg || fallbackImg)}" alt="" /><div class="spotlight-title">${escapeHtml(tr.title || "")}</div><div class="spotlight-sub">${escapeHtml(profile.name || tr.artist || "")}</div>`; c.onclick = () => { selectTrack(idx, true); $("artistView").classList.remove("open"); $("behindView").classList.remove("open"); setPlayerExpanded(true); }; spotList.appendChild(c); });
       renderTrackRows($("popularTracksList"), [...artistTracks].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 4));
       renderTrackRows($("artistTracksList"), artistTracks);
-      setArtistTab(activeArtistTab);
+      $("artistAlbumsSection").style.display = artistAlbums.length ? "block" : "none";
+      if (artistAlbums.length) renderAlbumCards($("artistAlbumsList"), artistAlbums);
     }
 
     function renderQueueView() {
@@ -1509,7 +1440,6 @@
     }
 
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((btn) => { btn.onclick = () => { const inp = $("commentInput"); inp.value = `${inp.value}${btn.dataset.emoji}`; inp.focus(); }; });
-    document.querySelectorAll(".artist-tab-btn").forEach((btn) => { btn.onclick = () => setArtistTab(btn.dataset.atab); });
     document.querySelectorAll(".hub-tab-btn").forEach((btn) => { btn.onclick = () => setHubTab(btn.dataset.htab); });
     $("homeOpenArtistsTabBtn").onclick = () => { activeHubTab = "artists"; switchNav("artistas"); };
     $("tabAddArtistBtn").onclick = () => openNewArtistModal();
@@ -1529,7 +1459,6 @@
     $("closeQueueViewBtn").onclick = () => $("queueView").classList.remove("open");
     $("queueManageBtn").onclick = () => { $("queueView").classList.remove("open"); openStudio("queue"); };
     $("artistProfileRingBtn").onclick = () => openActivityModal(activeArtistKey);
-    $("openArtistActivityBtn").onclick = () => setArtistTab("activity");
     $("artistEditProfileBtn").onclick = () => { $("artistView").classList.remove("open"); openStudio("profile"); };
     document.querySelectorAll("#mainNavBar button").forEach((btn) => { btn.onclick = () => switchNav(btn.dataset.nav); });
     $("tabSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; renderTabView(); };
