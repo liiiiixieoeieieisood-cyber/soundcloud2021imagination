@@ -178,7 +178,6 @@
     .artist-name { display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; }
     .artist-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-    /* Rediseño moderno de artista */
     .artist-banner-wrap { position: relative; height: 196px; background: #0d0d10; overflow: hidden; }
     .artist-banner { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.76); display: block; }
     .artist-banner-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.92) 100%); pointer-events: none; }
@@ -636,7 +635,7 @@
       <div class="tab-panel active" id="tab-track">
         <label>Nombre de la cancion</label><input name="title" />
         <label>Artista (handle o nombre)</label><input name="artist" list="artistSuggestions" /><datalist id="artistSuggestions"></datalist>
-        <div class="grid-2"><div><label>Genero</label><input name="genre" placeholder="Ej. Lo-fi, Necrotrap" /></div><div><label>Antiguedad / fecha</label><input name="releaseDate" placeholder="2021" /></div></div>
+        <div class="grid-2"><div><label>Genero</label><input name="genre" placeholder="Ej. Lo-fi, Necrotrap" /></div><div><label>Fecha (ej. 15 abr 2021)</label><input name="releaseDate" placeholder="15 abr 2021" /></div></div>
         <div class="grid-2"><div><label>Likes</label><input type="number" name="likes" min="0" /></div><div><label>Reposts</label><input type="number" name="reposts" min="0" /></div></div>
         <div><label>Reproducciones</label><input type="number" name="plays" min="0" /></div>
         <label class="check-row"><input type="checkbox" name="spotlight" /> Fijar en Spotlight del artista</label>
@@ -661,7 +660,7 @@
       <div class="tab-panel" id="tab-albums">
         <div style="display:flex;gap:8px;align-items:center;"><select id="albumSelect"></select><button type="button" class="btn-secondary" id="newAlbumBtn">+ Nuevo</button><button type="button" class="queue-del" id="deleteAlbumBtn">Borrar</button></div>
         <label>Título del álbum / EP</label><input name="albumTitle" placeholder="Ej. boring sunday" />
-        <div class="grid-2"><div><label>Artista (handle o nombre)</label><input name="albumArtist" list="artistSuggestions" /></div><div><label>Año</label><input name="albumYear" placeholder="2021" /></div></div>
+        <div class="grid-2"><div><label>Artista (handle o nombre)</label><input name="albumArtist" list="artistSuggestions" /></div><div><label>Fecha / año (ej. 15 abr 2021)</label><input name="albumYear" placeholder="15 abr 2021" /></div></div>
         <label>Portada del álbum (URL o archivo)</label><input name="albumCoverUrl" placeholder="https://..." /><input type="file" id="albumCoverFile" accept="image/*" />
         <label>Descripción / sello</label><textarea name="albumBio" rows="2"></textarea>
         <label>Pistas del álbum (en orden)</label>
@@ -711,6 +710,11 @@
     const LEGACY_STORAGE_KEY = "sc_2021_archive_state_v1";
     const AUDIO_DB_NAME = "sc_2021_audio_db_v1";
     const AUDIO_STORE = "tracks_audio";
+
+    const ES_MONTHS = {
+      ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5,
+      jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11
+    };
 
     const artistProfiles = {};
     const tracks = [];
@@ -781,14 +785,25 @@
 
     function parsePublishedTimestamp(raw) {
       if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) return raw;
-      if (typeof raw === "string" && raw.trim()) {
-        const parsed = Date.parse(raw.trim());
-        if (Number.isFinite(parsed) && parsed > 0) return parsed;
+      if (typeof raw === "string") {
+        const s = raw.trim().toLowerCase();
+        const m = s.match(/^(\d{1,2})\s+([a-záéíóú]{3,})\s+(\d{4})$/);
+        if (m) {
+          const day = Number(m[1]);
+          const month = ES_MONTHS[m[2].slice(0, 3)];
+          const year = Number(m[3]);
+          if (month !== undefined) return new Date(year, month, day).getTime();
+        }
+        const iso = Date.parse(raw.trim());
+        if (Number.isFinite(iso) && iso > 0) return iso;
       }
       return Date.now();
     }
 
     function formatRelativeOrDate(ts) {
+      if (typeof ts === "string" && ts.trim() && !/^\d+$/.test(ts.trim())) {
+        return ts.trim();
+      }
       const published = parsePublishedTimestamp(ts);
       const diffSec = Math.max(0, Math.floor((Date.now() - published) / 1000));
       if (diffSec < 60) return "hace unos segundos";
@@ -804,7 +819,9 @@
     function recordActivity(artist, type, payload = {}) {
       const resolvedKey = findArtistKeyByHandleOrName(artist) || (artist || "").trim();
       if (!resolvedKey) return;
-      const ts = parsePublishedTimestamp(payload.at);
+      const rawAt = payload.at;
+      const dateLabel = (typeof rawAt === "string" && rawAt.trim() && !/^\d+$/.test(rawAt.trim())) ? rawAt.trim() : "";
+      const ts = parsePublishedTimestamp(rawAt);
       artistActivity.unshift({
         id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         artist: resolvedKey,
@@ -814,6 +831,7 @@
         targetId: payload.targetId || "",
         targetIndex: typeof payload.targetIndex === "number" ? payload.targetIndex : -1,
         detail: payload.detail || "",
+        dateLabel,
         at: ts
       });
       artistActivity = artistActivity.slice(0, 250);
@@ -834,7 +852,8 @@
             title: tr.title || "Sin título",
             targetIndex: i,
             detail: "",
-            at: parsePublishedTimestamp(tr.createdAt)
+            dateLabel: tr.releaseDate || "",
+            at: parsePublishedTimestamp(tr.releaseDate || tr.createdAt)
           });
         }
       });
@@ -848,7 +867,8 @@
             title: al.title || "Álbum",
             targetId: al.id,
             detail: "",
-            at: parsePublishedTimestamp(al.createdAt)
+            dateLabel: al.year || "",
+            at: parsePublishedTimestamp(al.year || al.createdAt)
           });
         }
       });
@@ -857,6 +877,16 @@
 
     function hasArtistActivity(key) {
       return getArtistActivityList(key).length > 0;
+    }
+
+    function formatActivityDate(item) {
+      if (item && (item.type === "track" || item.type === "album")) {
+        const tr = (item.targetIndex >= 0 && tracks[item.targetIndex]) ? tracks[item.targetIndex] : null;
+        const al = item.type === "album" ? albums.find((a) => a.id === item.targetId) : null;
+        const label = (item.dateLabel || (tr && tr.releaseDate) || (al && al.year) || "").trim();
+        if (label) return label;
+      }
+      return formatRelativeOrDate(item && item.at);
     }
 
     function renderActivityFeed(container, artistKey) {
@@ -875,7 +905,7 @@
                 ${item.title ? ` · <span style="color:var(--accent);">${escapeHtml(item.title)}</span>` : ""}
               </div>
             </div>
-            <span style="font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatRelativeOrDate(item.at))}</span>
+            <span style="font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${escapeHtml(formatActivityDate(item))}</span>
           </button>
         `;
       }).join("");
@@ -921,7 +951,7 @@
               <img src="${escapeHtml(prof.avatar || fallbackImg)}" alt="" />
               <div style="min-width:0;">
                 <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(prof.name || resolvedKey)}</div>
-                <div style="font-size:12px;color:var(--muted);">${actionText} · ${escapeHtml(formatRelativeOrDate(item.at))}</div>
+                <div style="font-size:12px;color:var(--muted);">${actionText} · ${escapeHtml(formatActivityDate(item))}</div>
               </div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1089,8 +1119,8 @@
       if (Array.isArray(data.albums)) data.albums.forEach((al, i) => { if (al) albums.push({ id: al.id || `alb_${Date.now()}_${i}`, title: al.title || "Álbum sin título", artist: al.artist || "", year: al.year || "2021", createdAt: al.createdAt || Date.now(), cover: al.cover || "", bio: al.bio || "", trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices.filter((n) => typeof n === "number") : [] }); });
       if (Array.isArray(data.artistActivity)) artistActivity = data.artistActivity.slice(0, 250);
       if (!artistActivity.length) {
-        tracks.forEach((tr, i) => { if (tr.artist) recordActivity(tr.artist, "track", { title: tr.title || "Sin título", targetIndex: i, detail: "", at: tr.createdAt || Date.now() }); });
-        albums.forEach((al, i) => { if (al.artist) recordActivity(al.artist, "album", { title: al.title || "Álbum", targetId: al.id, detail: "", at: al.createdAt || Date.now() }); });
+        tracks.forEach((tr, i) => { if (tr.artist) recordActivity(tr.artist, "track", { title: tr.title || "Sin título", targetIndex: i, detail: "", at: tr.releaseDate || tr.createdAt }); });
+        albums.forEach((al, i) => { if (al.artist) recordActivity(al.artist, "album", { title: al.title || "Álbum", targetId: al.id, detail: "", at: al.year || al.createdAt }); });
       }
       if (typeof data.zoomLevel === "number") zoomLevel = data.zoomLevel;
       shuffleOn = Boolean(data.shuffleOn);
@@ -1490,7 +1520,7 @@
     function selectTrack(idx, autoPlay = false) { if (!tracks.length) { currentIdx = -1; isPlaying = false; currentTime = 0; stopSynthLoop(); audioEl.pause(); audioEl.removeAttribute("src"); render(); saveState(); return; } currentIdx = ((idx % tracks.length) + tracks.length) % tracks.length; currentTime = 0; const t = tracks[currentIdx]; activeArtistKey = findArtistKeyByHandleOrName(t.artist) || t.artist || activeArtistKey; if (t.audioUrl) { stopSynthLoop(); audioEl.src = t.audioUrl; audioEl.currentTime = 0; if (autoPlay) audioEl.play().then(() => { isPlaying = true; render(); }).catch(() => {}); else { audioEl.pause(); isPlaying = false; } } else { audioEl.pause(); audioEl.removeAttribute("src"); isPlaying = autoPlay; if (autoPlay) startSynthLoop(); else stopSynthLoop(); } render(); saveState(); }
     function selectNextTrack(autoPlay = true) { if (!tracks.length) return; if (shuffleOn && tracks.length > 1) { let n = Math.floor(Math.random() * tracks.length); if (n === currentIdx) n = (currentIdx + 1) % tracks.length; selectTrack(n, autoPlay); } else selectTrack(currentIdx + 1, autoPlay); }
     async function togglePlay() { const t = currentTrack(); if (!t) { openStudio("queue"); return; } if (!t.audioUrl && t.audioId) { const blob = await loadTrackAudioBlob(t.audioId); if (blob) t.audioUrl = URL.createObjectURL(blob); } isPlaying = !isPlaying; if (t.audioUrl) { if (audioEl.src !== t.audioUrl) audioEl.src = t.audioUrl; if (isPlaying) await audioEl.play().catch(() => {}); else audioEl.pause(); } else { if (isPlaying) startSynthLoop(); else stopSynthLoop(); } render(); }
-    function addAudioFiles(fileList) { const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg)$/i.test(f.name)); if (!files.length) return; const baseArtist = (currentTrack() && currentTrack().artist) || activeArtistKey || ""; if (baseArtist) ensureArtistProfile(baseArtist); const firstNewIdx = tracks.length; files.forEach((file, i) => { const audioId = createAudioId(`batch_${i}`); saveTrackAudioBlob(audioId, file); const title = file.name.replace(/\.[^.]+$/, ""); const newIdx = tracks.length; const now = Date.now(); tracks.push({ title, artist: baseArtist, genre: "", tags: [], releaseDate: "2021", createdAt: now, plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false }); if (baseArtist) recordActivity(baseArtist, "track", { title, targetIndex: newIdx, at: now }); }); selectTrack(firstNewIdx, true); renderStudioQueue(); saveState(); toast(`${files.length} pista(s) añadida(s)`); }
+    function addAudioFiles(fileList) { const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg)$/i.test(f.name)); if (!files.length) return; const baseArtist = (currentTrack() && currentTrack().artist) || activeArtistKey || ""; if (baseArtist) ensureArtistProfile(baseArtist); const firstNewIdx = tracks.length; files.forEach((file, i) => { const audioId = createAudioId(`batch_${i}`); saveTrackAudioBlob(audioId, file); const title = file.name.replace(/\.[^.]+$/, ""); const newIdx = tracks.length; const now = Date.now(); tracks.push({ title, artist: baseArtist, genre: "", tags: [], releaseDate: "2021", createdAt: now, plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false }); if (baseArtist) recordActivity(baseArtist, "track", { title, targetIndex: newIdx, at: "2021" }); }); selectTrack(firstNewIdx, true); renderStudioQueue(); saveState(); toast(`${files.length} pista(s) añadida(s)`); }
 
     function updateNewArtistPreview() {
       const f = $("newArtistForm");
@@ -1647,7 +1677,17 @@
         const typedAudioUrl = (f.audioUrl.value || "").trim();
         if (pendingTrackAudioFile) { await saveTrackAudioBlob(t.audioId, pendingTrackAudioFile); t.audioUrl = URL.createObjectURL(pendingTrackAudioFile); pendingTrackAudioFile = null; if (currentIdx === tracks.indexOf(t)) { stopSynthLoop(); audioEl.src = t.audioUrl; currentTime = 0; if (isPlaying) audioEl.play().catch(() => {}); } }
         else if (typedAudioUrl) { t.audioUrl = typedAudioUrl; if (currentIdx === tracks.indexOf(t)) { stopSynthLoop(); audioEl.src = t.audioUrl; if (isPlaying) audioEl.play().catch(() => {}); } }
-        if (wasNewTrack && resolvedArtistKey) recordActivity(resolvedArtistKey, "track", { title: t.title || "Sin título", targetIndex: currentIdx, detail: "", at: t.createdAt });
+        const trackIdx = tracks.indexOf(t);
+        if (resolvedArtistKey) {
+          const existingAct = artistActivity.find((a) => a.type === "track" && a.targetIndex === trackIdx);
+          if (existingAct) {
+            existingAct.title = t.title || "Sin título";
+            existingAct.dateLabel = t.releaseDate;
+            existingAct.at = parsePublishedTimestamp(t.releaseDate || t.createdAt);
+          } else if (wasNewTrack) {
+            recordActivity(resolvedArtistKey, "track", { title: t.title || "Sin título", targetIndex: trackIdx, detail: "", at: t.releaseDate || t.createdAt });
+          }
+        }
       }
       const editedName = f.profileName.value.trim();
       const editedHandle = ensureUniqueHandle(f.profileHandle.value || editedName || editingProfileKey, editingProfileKey);
@@ -1668,8 +1708,15 @@
         const rawAlbArtist = (f.albumArtist.value || "").trim();
         const albArtist = rawAlbArtist ? (findArtistKeyByHandleOrName(rawAlbArtist) || rawAlbArtist) : "";
         if (albArtist) ensureArtistProfile(albArtist);
-        if (editingAlbumId) { const ex = albums.find((a) => a.id === editingAlbumId); if (ex) { ex.title = albTitle || ex.title; ex.artist = albArtist; ex.year = (f.albumYear.value || "2021").trim(); ex.cover = (f.albumCoverUrl.value || "").trim(); ex.bio = f.albumBio.value || ""; ex.trackIndices = checkedIndices; activeAlbumId = ex.id; } }
-        else if (albTitle) { const now = Date.now(); const na = { id: `alb_${now}_${Math.random().toString(36).slice(2, 6)}`, title: albTitle, artist: albArtist, year: (f.albumYear.value || "2021").trim(), createdAt: now, cover: (f.albumCoverUrl.value || "").trim(), bio: f.albumBio.value || "", trackIndices: checkedIndices }; albums.unshift(na); activeAlbumId = na.id; if (albArtist) recordActivity(albArtist, "album", { title: albTitle, targetId: na.id, detail: "", at: now }); }
+        if (editingAlbumId) {
+          const ex = albums.find((a) => a.id === editingAlbumId);
+          if (ex) {
+            ex.title = albTitle || ex.title; ex.artist = albArtist; ex.year = (f.albumYear.value || "2021").trim(); ex.cover = (f.albumCoverUrl.value || "").trim(); ex.bio = f.albumBio.value || ""; ex.trackIndices = checkedIndices; activeAlbumId = ex.id;
+            const exAct = artistActivity.find((a) => a.type === "album" && a.targetId === ex.id);
+            if (exAct) { exAct.title = ex.title; exAct.dateLabel = ex.year; exAct.at = parsePublishedTimestamp(ex.year || ex.createdAt); }
+          }
+        }
+        else if (albTitle) { const now = Date.now(); const yearStr = (f.albumYear.value || "2021").trim(); const na = { id: `alb_${now}_${Math.random().toString(36).slice(2, 6)}`, title: albTitle, artist: albArtist, year: yearStr, createdAt: now, cover: (f.albumCoverUrl.value || "").trim(), bio: f.albumBio.value || "", trackIndices: checkedIndices }; albums.unshift(na); activeAlbumId = na.id; if (albArtist) recordActivity(albArtist, "album", { title: albTitle, targetId: na.id, detail: "", at: yearStr || now }); }
       }
       $("studioModal").classList.remove("open"); render(); saveState(); toast("Cambios guardados");
     };
