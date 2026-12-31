@@ -362,12 +362,13 @@
     }
     .search-input:focus { border-color: var(--accent); }
 
-    .behind-view, .artist-view {
+    .behind-view, .artist-view, .album-view {
       position: fixed; inset: 0; z-index: 30; background: var(--bg);
       display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.22s ease;
     }
-    .behind-view.open, .artist-view.open { transform: translateX(0); }
+    .behind-view.open, .artist-view.open, .album-view.open { transform: translateX(0); }
     .artist-view { z-index: 35; }
+    .album-view { z-index: 38; }
 
     .behind-top {
       display: flex; align-items: center; justify-content: space-between;
@@ -487,6 +488,22 @@
       display: grid; place-items: center; flex-shrink: 0;
     }
 
+    /* Classic Album View */
+    .album-hero { display: flex; gap: 16px; align-items: flex-start; margin-top: 8px; }
+    .album-cover-lg {
+      width: 144px; height: 144px; border-radius: 6px; object-fit: cover;
+      background: var(--surface); border: 1px solid var(--border); flex-shrink: 0;
+    }
+    .album-track-num {
+      width: 24px; text-align: center; font-size: 13px; color: var(--muted);
+      font-variant-numeric: tabular-nums; flex-shrink: 0;
+    }
+    .album-check-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+      border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 13px;
+    }
+    .album-check-item input { width: auto; }
+
     /* Persistent Dock (always visible) */
     .dock-wrap {
       position: fixed;
@@ -537,8 +554,8 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
       padding: 18px; display: flex; flex-direction: column; gap: 12px;
     }
-    .tabs-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
-    .tab-btn { padding: 7px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .tabs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
+    .tab-btn { padding: 7px 6px; border-radius: 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
     .tab-btn.active { background: var(--surface-2); color: #fff; }
     .tab-panel { display: none; flex-direction: column; gap: 10px; }
     .tab-panel.active { display: flex; }
@@ -591,6 +608,9 @@
       <div class="home-section-title"><span>Spotlight / Recientes</span></div>
       <div class="home-cards-strip" id="homeCardsStrip"></div>
 
+      <div class="home-section-title"><span>Álbumes del archivo</span></div>
+      <div class="home-cards-strip" id="homeAlbumsStrip"></div>
+
       <div class="home-section-title"><span>Feed del archivo</span></div>
       <div id="homeFeedList"></div>
     </div>
@@ -604,7 +624,7 @@
     </header>
     <div class="tab-scroll">
       <div id="tabSearchWrap" style="display:none;">
-        <input id="tabSearchInput" class="search-input" type="search" placeholder="Buscar pista, artista o #tag..." />
+        <input id="tabSearchInput" class="search-input" type="search" placeholder="Buscar pista, artista, álbum o #tag..." />
       </div>
       <div id="tabViewBody"></div>
     </div>
@@ -790,6 +810,11 @@
 
         <p id="artistProfileBio" class="artist-bio"></p>
 
+        <div id="artistAlbumsSection" style="display:none;">
+          <div class="archive-section-title"><span>Álbumes / EPs</span></div>
+          <div class="spotlight-strip" id="artistAlbumsList"></div>
+        </div>
+
         <div id="spotlightSection" style="display:none;">
           <div class="archive-section-title"><span>Fijadas en spotlight</span></div>
           <div class="spotlight-strip" id="spotlightList"></div>
@@ -801,6 +826,39 @@
         <div class="archive-section-title"><span>Pistas</span></div>
         <div id="artistTracksList"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- Vista clásica de Álbum -->
+  <section class="album-view" id="albumView">
+    <div class="behind-top">
+      <button id="backFromAlbumBtn" type="button" aria-label="Volver">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <span style="font-size:14px;font-weight:600;">Álbum · Archivo</span>
+      <button id="albumEditBtn" type="button" style="font-size:12px;color:var(--accent);font-weight:600;">Editar</button>
+    </div>
+    <div class="behind-scroll">
+      <div class="album-hero">
+        <img id="albumViewCover" class="album-cover-lg" alt="Portada del álbum" />
+        <div style="min-width:0;">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">Álbum</div>
+          <h1 id="albumViewTitle" style="font-size:20px;font-weight:700;line-height:1.2;margin:4px 0;"></h1>
+          <div id="albumViewArtist" style="font-size:14px;color:var(--muted);"></div>
+          <div id="albumViewMeta" style="font-size:12px;color:#8a8a94;margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="archive-cta-row" style="margin-top:16px;">
+        <button id="albumPlayAllBtn" class="sc-play-all-btn" type="button">
+          <svg class="icon-svg-fill" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg>
+          <span>Reproducir álbum</span>
+        </button>
+      </div>
+
+      <p id="albumViewBio" class="artist-bio" style="margin-bottom:12px;"></p>
+      <div class="archive-section-title"><span>Tracklist</span></div>
+      <div id="albumTracklist"></div>
     </div>
   </section>
 
@@ -866,6 +924,7 @@
       <div class="tabs-row" role="tablist">
         <button class="tab-btn active" type="button" data-tab="track">Pista</button>
         <button class="tab-btn" type="button" data-tab="profile">Perfiles</button>
+        <button class="tab-btn" type="button" data-tab="albums">Álbumes</button>
         <button class="tab-btn" type="button" data-tab="queue">Cola / Audio</button>
       </div>
 
@@ -926,6 +985,27 @@
         <input type="file" id="artistBannerFile" accept="image/*" />
       </div>
 
+      <div class="tab-panel" id="tab-albums">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="albumSelect"></select>
+          <button type="button" class="btn-secondary" id="newAlbumBtn">+ Nuevo</button>
+          <button type="button" class="queue-del" id="deleteAlbumBtn">Borrar</button>
+        </div>
+        <label>Título del álbum / EP</label>
+        <input name="albumTitle" placeholder="Ej. boring sunday" />
+        <div class="grid-2">
+          <div><label>Artista</label><input name="albumArtist" list="artistSuggestions" /></div>
+          <div><label>Año</label><input name="albumYear" placeholder="2021" /></div>
+        </div>
+        <label>Portada del álbum (URL o archivo)</label>
+        <input name="albumCoverUrl" placeholder="https://..." />
+        <input type="file" id="albumCoverFile" accept="image/*" />
+        <label>Descripción / sello</label>
+        <textarea name="albumBio" rows="2" placeholder="Notas del lanzamiento..."></textarea>
+        <label>Pistas del álbum (en orden)</label>
+        <div id="albumTracksChecklist" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;"></div>
+      </div>
+
       <div class="tab-panel" id="tab-queue">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <label class="btn-secondary" for="studioAudioFiles" style="cursor:pointer;">Subir varias canciones</label>
@@ -953,10 +1033,13 @@
     const AUDIO_STORE = "tracks_audio";
     const artistProfiles = {};
     const tracks = [];
+    const albums = [];
 
     let currentIdx = -1;
     let activeArtistKey = "";
+    let activeAlbumId = "";
     let editingProfileKey = "";
+    let editingAlbumId = "";
     let isPlaying = false;
     let isSaved = false;
     let zoomLevel = 1.3;
@@ -1096,6 +1179,7 @@
           audioId: tr.audioId || "",
           audioUrl: /^https?:\/\//i.test(tr.audioUrl || "") ? tr.audioUrl : ""
         })),
+        albums,
         currentIdx,
         activeArtistKey,
         zoomLevel
@@ -1114,6 +1198,7 @@
       if (!data || typeof data !== "object") return;
       Object.keys(artistProfiles).forEach((k) => delete artistProfiles[k]);
       tracks.length = 0;
+      albums.length = 0;
 
       if (data.artistProfiles && typeof data.artistProfiles === "object") {
         Object.assign(artistProfiles, data.artistProfiles);
@@ -1125,6 +1210,20 @@
             ...tr,
             audioId: (tr && tr.audioId) || createAudioId(String(i)),
             audioUrl: httpUrl
+          });
+        });
+      }
+      if (Array.isArray(data.albums)) {
+        data.albums.forEach((al, i) => {
+          if (!al) return;
+          albums.push({
+            id: al.id || `alb_${Date.now()}_${i}`,
+            title: al.title || "Álbum sin título",
+            artist: al.artist || "",
+            year: al.year || "",
+            cover: al.cover || "",
+            bio: al.bio || "",
+            trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices.filter((n) => typeof n === "number") : []
           });
         });
       }
@@ -1282,6 +1381,7 @@
       syncNavButtons();
       $("behindView").classList.remove("open");
       $("artistView").classList.remove("open");
+      $("albumView").classList.remove("open");
 
       if (tab === "inicio") {
         $("tabView").classList.remove("open");
@@ -1294,9 +1394,76 @@
       }
     }
 
+    function openAlbumView(albumId) {
+      const al = albums.find((a) => a.id === albumId);
+      if (!al) return;
+      activeAlbumId = al.id;
+      const list = (al.trackIndices || []).map((i) => tracks[i]).filter(Boolean);
+      const totalDur = list.reduce((acc, tr) => acc + Number(tr.duration || 0), 0);
+
+      $("albumViewCover").src = al.cover || (list[0] && (list[0].cover || list[0].bg)) || fallbackImg;
+      $("albumViewTitle").textContent = al.title || "Álbum";
+      $("albumViewArtist").textContent = al.artist || "Artista";
+      $("albumViewMeta").textContent = `${al.year ? `${al.year} · ` : ""}${list.length} pistas · ${fmtTime(totalDur)}`;
+      $("albumViewBio").textContent = al.bio || "";
+      $("albumViewBio").style.display = al.bio ? "block" : "none";
+
+      const box = $("albumTracklist");
+      box.innerHTML = "";
+      if (!list.length) {
+        box.innerHTML = '<p style="color:var(--muted);font-size:13px;">Este álbum aún no tiene pistas asignadas.</p>';
+      } else {
+        list.forEach((tr, pos) => {
+          const idx = tracks.indexOf(tr);
+          const row = document.createElement("div");
+          row.className = "archive-track-row";
+          row.innerHTML = `
+            <span class="album-track-num">${pos + 1}</span>
+            <button class="archive-row-main" type="button" data-open="${idx}">
+              <div class="archive-row-title">${escapeHtml(tr.title || "Sin título")}</div>
+              <div class="archive-row-meta">${escapeHtml(tr.artist || "")} · ${fmtTime(tr.duration)}</div>
+            </button>
+            <button class="archive-row-play" type="button" data-play="${idx}" aria-label="Reproducir">
+              <svg class="icon-svg-fill" style="width:14px;height:14px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg>
+            </button>
+          `;
+          row.querySelector("[data-open]").onclick = () => {
+            selectTrack(idx, true);
+            $("albumView").classList.remove("open");
+            $("artistView").classList.remove("open");
+            $("behindView").classList.remove("open");
+            setPlayerExpanded(true);
+          };
+          row.querySelector("[data-play]").onclick = () => {
+            selectTrack(idx, true);
+          };
+          box.appendChild(row);
+        });
+      }
+      $("albumView").classList.add("open");
+    }
+
+    function renderAlbumCards(container, list) {
+      container.innerHTML = "";
+      list.forEach((al) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "home-card";
+        const firstTr = Array.isArray(al.trackIndices) ? tracks[al.trackIndices[0]] : null;
+        card.innerHTML = `
+          <img class="home-card-cover" src="${escapeHtml(al.cover || (firstTr && (firstTr.cover || firstTr.bg)) || fallbackImg)}" alt="${escapeHtml(al.title || "")}" />
+          <div class="home-card-title">${escapeHtml(al.title || "Álbum")}</div>
+          <div class="home-card-sub">${escapeHtml(al.artist || "")}${al.year ? ` · ${escapeHtml(al.year)}` : ""}</div>
+        `;
+        card.onclick = () => openAlbumView(al.id);
+        container.appendChild(card);
+      });
+    }
+
     function renderHomeFeed() {
       const artistsStrip = $("homeArtistsStrip");
       const cardsStrip = $("homeCardsStrip");
+      const albumsStrip = $("homeAlbumsStrip");
       const feedList = $("homeFeedList");
       const keys = getArtistKeys();
 
@@ -1353,6 +1520,12 @@
         });
       }
 
+      if (!albums.length) {
+        albumsStrip.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin álbumes aún. Crea uno en Personalizar → Álbumes.</div>';
+      } else {
+        renderAlbumCards(albumsStrip, albums);
+      }
+
       renderTrackRows(feedList, tracks);
     }
 
@@ -1373,29 +1546,54 @@
       } else if (activeNav === "buscar") {
         titleEl.textContent = "Buscar";
         const q = searchQuery.trim().toLowerCase();
-        const filtered = tracks.filter((tr) => {
+        const filteredTracks = tracks.filter((tr) => {
           const hay = `${tr.title || ""} ${tr.artist || ""} ${tr.genre || ""} ${(tr.tags || []).join(" ")}`.toLowerCase();
           return !q || hay.includes(q);
         });
-        if (!filtered.length) {
-          body.innerHTML = '<p style="color:var(--muted);font-size:14px;">Sin coincidencias.</p>';
+        const filteredAlbums = albums.filter((al) => {
+          const hay = `${al.title || ""} ${al.artist || ""} ${al.year || ""}`.toLowerCase();
+          return !q || hay.includes(q);
+        });
+        if (filteredAlbums.length) {
+          const aTitle = document.createElement("div");
+          aTitle.className = "archive-section-title";
+          aTitle.innerHTML = `<span>Álbumes (${filteredAlbums.length})</span>`;
+          body.appendChild(aTitle);
+          const aStrip = document.createElement("div");
+          aStrip.className = "home-cards-strip";
+          renderAlbumCards(aStrip, filteredAlbums);
+          body.appendChild(aStrip);
+        }
+        const tTitle = document.createElement("div");
+        tTitle.className = "archive-section-title";
+        tTitle.innerHTML = `<span>Pistas (${filteredTracks.length})</span>`;
+        body.appendChild(tTitle);
+        if (!filteredTracks.length) {
+          body.insertAdjacentHTML("beforeend", '<p style="color:var(--muted);font-size:14px;">Sin coincidencias.</p>');
           return;
         }
-        renderTrackRows(body, filtered);
+        const tBox = document.createElement("div");
+        renderTrackRows(tBox, filteredTracks);
+        body.appendChild(tBox);
       } else if (activeNav === "biblioteca") {
         titleEl.textContent = "Biblioteca";
         const liked = tracks.filter((tr) => tr.liked);
         const following = getArtistKeys().filter((k) => artistProfiles[k] && artistProfiles[k].following);
         body.innerHTML = `
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" class="btn-secondary" id="libAlbumsBtn">+ Álbum</button>
             <button type="button" class="btn-secondary" id="libExportBtn">Exportar JSON</button>
             <button type="button" class="btn-secondary" id="libQueueBtn">Cola / Audio</button>
           </div>
+          <div class="archive-section-title"><span>Álbumes (${albums.length})</span></div>
+          <div class="home-cards-strip" id="libAlbumsStrip"></div>
           <div class="archive-section-title"><span>Me gusta (${liked.length})</span></div>
           <div id="libLikedList"></div>
           <div class="archive-section-title"><span>Siguiendo (${following.length})</span></div>
           <div id="libFollowingList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
         `;
+        if (albums.length) renderAlbumCards($("libAlbumsStrip"), albums);
+        else $("libAlbumsStrip").innerHTML = '<div style="color:var(--muted);font-size:13px;">Aún no hay álbumes.</div>';
         renderTrackRows($("libLikedList"), liked);
         const fBox = $("libFollowingList");
         following.forEach((key) => {
@@ -1410,6 +1608,7 @@
           };
           fBox.appendChild(b);
         });
+        $("libAlbumsBtn").onclick = () => openStudio("albums");
         $("libExportBtn").onclick = () => $("exportJsonBtn").click();
         $("libQueueBtn").onclick = () => openStudio("queue");
       } else if (activeNav === "upgrade") {
@@ -1490,6 +1689,7 @@
 
       const profile = ensureArtistProfile(activeArtistKey);
       const artistTracks = tracks.filter((tr) => tr.artist === activeArtistKey);
+      const artistAlbums = albums.filter((al) => (al.artist || "").toLowerCase() === (activeArtistKey || "").toLowerCase());
       const activeT = currentTrack();
 
       renderArtistSwitcher();
@@ -1511,6 +1711,12 @@
       behindFollowBtn.disabled = !activeArtistKey;
       behindFollowBtn.classList.toggle("following", Boolean(profile.following));
       behindFollowBtn.textContent = profile.following ? "Siguiendo" : "Seguir";
+
+      const albWrap = $("artistAlbumsSection");
+      if (artistAlbums.length) {
+        albWrap.style.display = "block";
+        renderAlbumCards($("artistAlbumsList"), artistAlbums);
+      } else albWrap.style.display = "none";
 
       const pinned = artistTracks.filter((tr) => tr.spotlight);
       const spotWrap = $("spotlightSection");
@@ -1600,6 +1806,7 @@
       renderPlayIcons();
       renderHomeFeed();
       renderArtistProfile();
+      if ($("albumView").classList.contains("open") && activeAlbumId) openAlbumView(activeAlbumId);
       if ($("tabView").classList.contains("open")) renderTabView();
       drawWave();
     }
@@ -1696,6 +1903,19 @@
     $("nextTrackBtn").onclick = () => { if (tracks.length) selectTrack(currentIdx + 1, isPlaying); };
     $("openBehindBtn").onclick = () => $("behindView").classList.add("open");
     $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
+    $("backFromAlbumBtn").onclick = () => $("albumView").classList.remove("open");
+    $("albumEditBtn").onclick = () => openStudio("albums");
+    $("albumPlayAllBtn").onclick = () => {
+      const al = albums.find((a) => a.id === activeAlbumId);
+      const firstIdx = al && Array.isArray(al.trackIndices) ? al.trackIndices.find((i) => i >= 0 && i < tracks.length) : -1;
+      if (firstIdx >= 0) {
+        selectTrack(firstIdx, true);
+        $("albumView").classList.remove("open");
+        $("artistView").classList.remove("open");
+        $("behindView").classList.remove("open");
+        setPlayerExpanded(true);
+      } else toast("Este álbum no tiene pistas");
+    };
 
     document.querySelectorAll("#mainNavBar button").forEach((btn) => {
       btn.onclick = () => switchNav(btn.dataset.nav);
@@ -1801,8 +2021,8 @@
     $("moreBtn").onclick = () => openStudio("track");
     $("behindMenuBtn").onclick = () => openStudio("track");
     $("queueQuickBtn").onclick = () => openStudio("queue");
-    $("focusCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
-    $("behindCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
+    $("focusCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); $("albumView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
+    $("behindCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); $("albumView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
     $("toggleDescBtn").onclick = () => {
       const el = $("behindDesc");
       const clamped = el.classList.toggle("clamped");
@@ -1876,6 +2096,75 @@
       sel.value = target; fillProfileForm(target);
     }
 
+    function renderAlbumTracksChecklist(selectedIndices = []) {
+      const box = $("albumTracksChecklist");
+      box.innerHTML = "";
+      if (!tracks.length) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--muted);">Sube pistas primero en Cola / Audio.</div>';
+        return;
+      }
+      tracks.forEach((tr, i) => {
+        const checked = selectedIndices.includes(i);
+        const lbl = document.createElement("label");
+        lbl.className = "album-check-item";
+        lbl.innerHTML = `
+          <input type="checkbox" value="${i}" ${checked ? "checked" : ""} />
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tr.title || `Pista ${i + 1}`)} — ${escapeHtml(tr.artist || "")}</span>
+        `;
+        box.appendChild(lbl);
+      });
+    }
+
+    function fillAlbumForm(albumId) {
+      const f = $("studioForm");
+      const al = albums.find((a) => a.id === albumId);
+      editingAlbumId = al ? al.id : "";
+      const defaultArtist = (currentTrack() && currentTrack().artist) || activeArtistKey || "";
+      f.albumTitle.value = al ? (al.title || "") : "";
+      f.albumArtist.value = al ? (al.artist || "") : defaultArtist;
+      f.albumYear.value = al ? (al.year || "") : "";
+      f.albumCoverUrl.value = al ? (al.cover || "") : "";
+      f.albumBio.value = al ? (al.bio || "") : "";
+      renderAlbumTracksChecklist(al ? (al.trackIndices || []) : []);
+    }
+
+    function refreshAlbumSelect(selectedId) {
+      const sel = $("albumSelect");
+      sel.innerHTML = "";
+      if (!albums.length) {
+        const opt = document.createElement("option");
+        opt.value = ""; opt.textContent = "Nuevo álbum";
+        sel.appendChild(opt);
+        fillAlbumForm("");
+        return;
+      }
+      albums.forEach((al) => {
+        const opt = document.createElement("option");
+        opt.value = al.id;
+        opt.textContent = `${al.title || "Álbum"}${al.artist ? ` · ${al.artist}` : ""}`;
+        sel.appendChild(opt);
+      });
+      const target = selectedId && albums.some((a) => a.id === selectedId) ? selectedId : albums[0].id;
+      sel.value = target;
+      fillAlbumForm(target);
+    }
+
+    $("albumSelect").onchange = (e) => fillAlbumForm(e.target.value);
+    $("newAlbumBtn").onclick = () => {
+      editingAlbumId = "";
+      fillAlbumForm("");
+      toast("Rellena los datos del nuevo álbum");
+    };
+    $("deleteAlbumBtn").onclick = () => {
+      if (!editingAlbumId) return;
+      const idx = albums.findIndex((a) => a.id === editingAlbumId);
+      if (idx >= 0) albums.splice(idx, 1);
+      editingAlbumId = "";
+      refreshAlbumSelect("");
+      render(); saveState();
+      toast("Álbum borrado");
+    };
+
     $("profileSelect").onchange = (e) => fillProfileForm(e.target.value);
     $("newArtistBtn").onclick = () => { $("studioModal").classList.remove("open"); openNewArtistModal(); };
     $("deleteArtistBtn").onclick = () => {
@@ -1908,6 +2197,7 @@
           await hydrateTracksAudio();
           render();
           renderStudioQueue();
+          refreshAlbumSelect(activeAlbumId);
           toast("JSON importado");
         } catch (_) {
           toast("JSON no valido");
@@ -1948,6 +2238,7 @@
       const f = $("studioForm");
       pendingTrackAudioFile = null;
       $("trackAudioFile").value = "";
+      $("albumCoverFile").value = "";
       f.title.value = (t && t.title) || "";
       f.artist.value = (t && t.artist) || "";
       f.genre.value = (t && t.genre) || "";
@@ -1974,6 +2265,7 @@
       }
 
       refreshProfileSelect((t && t.artist) || activeArtistKey || getArtistKeys()[0] || "");
+      refreshAlbumSelect(activeAlbumId || (albums[0] && albums[0].id) || "");
       renderStudioQueue(); setStudioTab(tabName);
       $("studioModal").classList.add("open");
     }
@@ -1985,6 +2277,7 @@
 
     $("coverFile").onchange = (e) => readDataUrl(e.target.files[0], (url) => { $("studioForm").coverUrl.value = url; });
     $("bgFile").onchange = (e) => readDataUrl(e.target.files[0], (url) => { $("studioForm").bgUrl.value = url; });
+    $("albumCoverFile").onchange = (e) => readDataUrl(e.target.files[0], (url) => { $("studioForm").albumCoverUrl.value = url; });
     $("trackAudioFile").onchange = (e) => {
       const file = e.target.files && e.target.files[0];
       pendingTrackAudioFile = file || null;
@@ -2070,6 +2363,7 @@
         delete artistProfiles[editingProfileKey];
         artistProfiles[updated.name] = updated;
         tracks.forEach((tr) => { if (tr.artist === editingProfileKey) tr.artist = updated.name; });
+        albums.forEach((al) => { if (al.artist === editingProfileKey) al.artist = updated.name; });
         if (activeArtistKey === editingProfileKey) activeArtistKey = updated.name;
       } else if (editedName) {
         const prev = artistProfiles[editedName];
@@ -2084,6 +2378,37 @@
           banner: f.profileBannerUrl.value.trim()
         };
         activeArtistKey = editedName;
+      }
+
+      const albTitle = (f.albumTitle.value || "").trim();
+      const checkedIndices = [...$("albumTracksChecklist").querySelectorAll("input[type='checkbox']:checked")].map((cb) => Number(cb.value));
+      if (albTitle || editingAlbumId) {
+        const albArtist = (f.albumArtist.value || "").trim();
+        if (albArtist) ensureArtistProfile(albArtist);
+        if (editingAlbumId) {
+          const existing = albums.find((a) => a.id === editingAlbumId);
+          if (existing) {
+            existing.title = albTitle || existing.title;
+            existing.artist = albArtist;
+            existing.year = (f.albumYear.value || "").trim();
+            existing.cover = (f.albumCoverUrl.value || "").trim();
+            existing.bio = f.albumBio.value || "";
+            existing.trackIndices = checkedIndices;
+            activeAlbumId = existing.id;
+          }
+        } else if (albTitle) {
+          const newAlb = {
+            id: `alb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            title: albTitle,
+            artist: albArtist,
+            year: (f.albumYear.value || "").trim(),
+            cover: (f.albumCoverUrl.value || "").trim(),
+            bio: f.albumBio.value || "",
+            trackIndices: checkedIndices
+          };
+          albums.unshift(newAlb);
+          activeAlbumId = newAlb.id;
+        }
       }
 
       $("studioModal").classList.remove("open");
