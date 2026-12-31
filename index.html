@@ -47,14 +47,162 @@
     }
     .verified-badge svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 3; fill: none; }
 
+    /* Home Feed 2021 */
+    .home-view {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .home-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: rgba(0, 0, 0, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .home-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .home-wave-mark {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+    }
+    .home-wave-mark i {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+    .home-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 160px;
+    }
+    .home-section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .home-section-title:first-child { margin-top: 2px; }
+    .home-artists-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .home-artists-strip::-webkit-scrollbar { display: none; }
+    .home-artist-tile {
+      width: 78px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .home-artist-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: var(--surface-2);
+      border: 2px solid rgba(255, 85, 0, 0.55);
+    }
+    .home-artist-label {
+      font-size: 11px;
+      color: #e4e4e7;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-cards-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .home-cards-strip::-webkit-scrollbar { display: none; }
+    .home-card {
+      width: 142px;
+      flex-shrink: 0;
+      text-align: left;
+    }
+    .home-card-cover {
+      width: 142px;
+      height: 142px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: block;
+      margin-bottom: 7px;
+    }
+    .home-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .home-card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .empty-state-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* Fullscreen Player View (minimizable) */
     .player-view {
-      position: relative;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
       height: 100dvh;
       width: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
+      background: var(--bg);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .player-view.open {
+      transform: translateY(0);
+      pointer-events: auto;
     }
 
     .stage-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
@@ -69,7 +217,7 @@
     .stage-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.14) 42%, rgba(0,0,0,0.95) 100%);
+      background: linear-gradient(180deg, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.14) 42%, rgba(0,0,0,0.96) 100%);
       pointer-events: none;
     }
 
@@ -136,7 +284,7 @@
     .bottom-stack {
       position: relative;
       z-index: 2;
-      padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+      padding: 10px 16px calc(134px + env(safe-area-inset-bottom));
     }
     .story-meta { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; min-height: 44px; }
     .track-title { font-size: 19px; font-weight: 700; line-height: 1.2; }
@@ -176,6 +324,43 @@
     }
     .bottom-bar-btn { display: inline-flex; align-items: center; gap: 6px; color: #f5f5f7; }
     .bottom-bar-btn.liked { color: var(--accent); font-weight: 600; }
+
+    /* Secondary Tabs View (Canal, Buscar, Biblioteca, Upgrade) */
+    .tab-view {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      background: var(--bg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-view.open { display: flex; }
+    .tab-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+    .tab-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 160px;
+    }
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
 
     .behind-view, .artist-view {
       position: fixed; inset: 0; z-index: 30; background: var(--bg);
@@ -302,15 +487,36 @@
       display: grid; place-items: center; flex-shrink: 0;
     }
 
-    .dock-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(0,0,0,0.96); display: none; }
-    .behind-view.open ~ .dock-wrap, .artist-view.open ~ .dock-wrap { display: block; }
-    .mini-player {
-      display: flex; align-items: center; gap: 12px; margin: 0 10px 8px; padding: 10px 14px;
-      border-radius: 24px; background: #1c1c20; border: 1px solid rgba(255,255,255,0.14);
+    /* Persistent Dock (always visible) */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.96);
+      display: block;
     }
-    .mini-info { min-width: 0; flex: 1; }
+    .mini-player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 0 10px 8px;
+      padding: 10px 14px;
+      border-radius: 24px;
+      background: #1c1c20;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .mini-expand-btn {
+      min-width: 0;
+      flex: 1;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
     .mini-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .mini-artist { font-size: 12px; color: var(--muted); }
+    .mini-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .nav-bar {
       display: grid; grid-template-columns: repeat(5, 1fr);
@@ -319,6 +525,7 @@
     }
     .nav-bar button { display: flex; flex-direction: column; align-items: center; gap: 4px; color: inherit; }
     .nav-bar .active { color: #ffffff; }
+    .nav-bar .active svg { color: var(--accent); }
 
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.78);
@@ -345,14 +552,14 @@
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
     .check-row input { width: auto; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-    .btn-primary { background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+    .btn-primary { background: var(--accent); color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; }
     .btn-secondary { background: var(--surface-2); padding: 8px 14px; border-radius: 8px; font-size: 13px; }
     .queue-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
     .queue-item.active { border-color: var(--accent); }
     .queue-del { color: #f87171; font-size: 12px; padding: 4px 8px; }
 
     .toast {
-      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80;
+      position: fixed; left: 50%; bottom: 132px; transform: translateX(-50%); z-index: 80;
       background: var(--surface-2); border: 1px solid var(--border); padding: 8px 14px;
       border-radius: 999px; font-size: 12px; display: none;
     }
@@ -360,6 +567,50 @@
   </style>
 </head>
 <body>
+  <!-- Menu de Inicio (SoundCloud 2021 Dark Archive) -->
+  <section class="home-view" id="homeView">
+    <header class="home-top">
+      <div class="home-brand">
+        <span class="home-wave-mark" aria-hidden="true">
+          <i style="height:8px;"></i>
+          <i style="height:15px;"></i>
+          <i style="height:11px;"></i>
+          <i style="height:16px;"></i>
+        </span>
+        <span>Inicio</span>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-btn" id="homeAddArtistBtn" type="button">+ Artista</button>
+        <button class="ghost-btn" id="homeStudioBtn" type="button">Personalizar</button>
+      </div>
+    </header>
+    <div class="home-scroll" id="homeScroll">
+      <div class="home-section-title"><span>Artistas</span></div>
+      <div class="home-artists-strip" id="homeArtistsStrip"></div>
+
+      <div class="home-section-title"><span>Spotlight / Recientes</span></div>
+      <div class="home-cards-strip" id="homeCardsStrip"></div>
+
+      <div class="home-section-title"><span>Feed del archivo</span></div>
+      <div id="homeFeedList"></div>
+    </div>
+  </section>
+
+  <!-- Pestañas secundarias: Canal, Buscar, Biblioteca, Upgrade -->
+  <section class="tab-view" id="tabView">
+    <header class="tab-top">
+      <h2 id="tabViewTitle" style="font-size:19px;font-weight:700;"></h2>
+      <button type="button" class="ghost-btn" id="tabOpenStudioBtn">Personalizar</button>
+    </header>
+    <div class="tab-scroll">
+      <div id="tabSearchWrap" style="display:none;">
+        <input id="tabSearchInput" class="search-input" type="search" placeholder="Buscar pista, artista o #tag..." />
+      </div>
+      <div id="tabViewBody"></div>
+    </div>
+  </section>
+
+  <!-- Reproductor a pantalla completa (minimizable) -->
   <main class="player-view" id="playerView">
     <div class="stage-wrap" id="dropZone">
       <img id="bgImage" class="stage-media" alt="Fondo" />
@@ -368,10 +619,13 @@
     </div>
 
     <header class="top-bar">
-      <button class="story-pill-btn" id="openBehindBtn" type="button">
-        <span>|||</span>
-        <span>Sobre esta pista</span>
-      </button>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="ghost-btn" id="minimizePlayerBtn" type="button" aria-label="Minimizar">⌄</button>
+        <button class="story-pill-btn" id="openBehindBtn" type="button">
+          <span>|||</span>
+          <span>Sobre esta pista</span>
+        </button>
+      </div>
       <div class="top-actions">
         <button class="ghost-btn" id="quickAddArtistBtn" type="button">+ Artista</button>
         <button class="ghost-btn" id="zoomBtn" type="button">Zoom 1.3x</button>
@@ -552,23 +806,23 @@
 
   <div class="dock-wrap">
     <div class="mini-player">
-      <button id="miniPlayBtn" type="button">
+      <button id="miniPlayBtn" type="button" aria-label="Reproducir o pausar">
         <svg id="miniPlayIcon" class="icon-svg-fill" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg>
       </button>
-      <div class="mini-info">
-        <div class="mini-title" id="miniTitle"></div>
-        <div class="mini-artist" id="miniArtist"></div>
-      </div>
-      <button id="miniLikeBtn" type="button" style="color:var(--accent);">
+      <button class="mini-expand-btn" id="miniExpandBtn" type="button" aria-label="Abrir o minimizar reproductor">
+        <div class="mini-title" id="miniTitle">Sin pista seleccionada</div>
+        <div class="mini-artist" id="miniArtist">Toca para abrir · Sube audio en Personalizar</div>
+      </button>
+      <button id="miniLikeBtn" type="button" style="color:var(--accent);" aria-label="Me gusta">
         <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </button>
     </div>
-    <nav class="nav-bar">
-      <button class="active" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v10h-4v-6h-4v6H6V11H3l9-8z"/></svg><span>Inicio</span></button>
-      <button type="button"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="3" y="10" width="18" height="10" rx="2"/></svg><span>Canal</span></button>
-      <button type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Buscar</span></button>
-      <button type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M17 5l3 15"/></svg><span>Biblioteca</span></button>
-      <button type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M17 18H7a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 8.8 3.8 3.8 0 0 1 17 18z"/></svg><span>Upgrade</span></button>
+    <nav class="nav-bar" id="mainNavBar">
+      <button class="active" data-nav="inicio" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v10h-4v-6h-4v6H6V11H3l9-8z"/></svg><span>Inicio</span></button>
+      <button data-nav="canal" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="3" y="10" width="18" height="10" rx="2"/></svg><span>Canal</span></button>
+      <button data-nav="buscar" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Buscar</span></button>
+      <button data-nav="biblioteca" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M17 5l3 15"/></svg><span>Biblioteca</span></button>
+      <button data-nav="upgrade" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M17 18H7a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 8.8 3.8 3.8 0 0 1 17 18z"/></svg><span>Upgrade</span></button>
     </nav>
   </div>
 
@@ -701,6 +955,9 @@
     let isSaved = false;
     let zoomLevel = 1.3;
     let currentTime = 0;
+    let activeNav = "inicio";
+    let isPlayerExpanded = false;
+    let searchQuery = "";
 
     const audioEl = new Audio();
     audioEl.volume = 0.85;
@@ -903,6 +1160,177 @@
       $("miniPlayIcon").innerHTML = mainPath;
     }
 
+    function setPlayerExpanded(expanded, syncNav = true) {
+      isPlayerExpanded = Boolean(expanded);
+      $("playerView").classList.toggle("open", isPlayerExpanded);
+      if (syncNav && isPlayerExpanded) {
+        activeNav = "inicio";
+        $("tabView").classList.remove("open");
+        syncNavButtons();
+      }
+      if (isPlayerExpanded) drawWave();
+    }
+
+    function syncNavButtons() {
+      document.querySelectorAll("#mainNavBar button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.nav === activeNav);
+      });
+    }
+
+    function switchNav(tab) {
+      activeNav = tab;
+      syncNavButtons();
+      $("behindView").classList.remove("open");
+      $("artistView").classList.remove("open");
+
+      if (tab === "inicio") {
+        $("tabView").classList.remove("open");
+        setPlayerExpanded(false, false);
+        renderHomeFeed();
+      } else {
+        setPlayerExpanded(false, false);
+        $("tabView").classList.add("open");
+        renderTabView();
+      }
+    }
+
+    function renderHomeFeed() {
+      const artistsStrip = $("homeArtistsStrip");
+      const cardsStrip = $("homeCardsStrip");
+      const feedList = $("homeFeedList");
+      const keys = getArtistKeys();
+
+      artistsStrip.innerHTML = "";
+      if (!keys.length) {
+        artistsStrip.innerHTML = '<div style="color:var(--muted);font-size:13px;">Aún no hay artistas. Toca + Artista.</div>';
+      } else {
+        keys.forEach((key) => {
+          const p = artistProfiles[key];
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "home-artist-tile";
+          tile.innerHTML = `
+            <img class="home-artist-avatar" src="${escapeHtml(p.avatar || fallbackImg)}" alt="${escapeHtml(p.name || key)}" />
+            <div class="home-artist-label">${escapeHtml(p.name || key)}</div>
+          `;
+          tile.onclick = () => {
+            activeArtistKey = key;
+            renderArtistProfile();
+            $("artistView").classList.add("open");
+          };
+          artistsStrip.appendChild(tile);
+        });
+      }
+
+      cardsStrip.innerHTML = "";
+      const spotlightOrRecent = tracks.filter((tr) => tr.spotlight).concat(tracks.filter((tr) => !tr.spotlight)).slice(0, 8);
+      if (!spotlightOrRecent.length) {
+        cardsStrip.innerHTML = `
+          <div class="empty-state-box" style="width:100%;">
+            <div style="font-size:14px;font-weight:600;">Tu archivo está vacío</div>
+            <div style="font-size:12px;color:var(--muted);">Sube canciones en Personalizar → Cola / Audio o importa tu JSON.</div>
+            <button type="button" class="btn-primary" id="emptyOpenQueueBtn" style="align-self:flex-start;">Abrir Cola / Audio</button>
+          </div>
+        `;
+        const b = $("emptyOpenQueueBtn");
+        if (b) b.onclick = () => openStudio("queue");
+      } else {
+        spotlightOrRecent.forEach((tr) => {
+          const idx = tracks.indexOf(tr);
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "home-card";
+          card.innerHTML = `
+            <img class="home-card-cover" src="${escapeHtml(tr.cover || tr.bg || fallbackImg)}" alt="${escapeHtml(tr.title || "")}" />
+            <div class="home-card-title">${escapeHtml(tr.title || "Sin título")}</div>
+            <div class="home-card-sub">${escapeHtml(tr.artist || "Artista")}</div>
+          `;
+          card.onclick = () => {
+            selectTrack(idx, true);
+            setPlayerExpanded(true);
+          };
+          cardsStrip.appendChild(card);
+        });
+      }
+
+      renderTrackRows(feedList, tracks);
+    }
+
+    function renderTabView() {
+      const titleEl = $("tabViewTitle");
+      const searchWrap = $("tabSearchWrap");
+      const body = $("tabViewBody");
+      body.innerHTML = "";
+      searchWrap.style.display = activeNav === "buscar" ? "block" : "none";
+
+      if (activeNav === "canal") {
+        titleEl.textContent = "Canal";
+        if (!tracks.length) {
+          body.innerHTML = '<p style="color:var(--muted);font-size:14px;">No hay pistas en el canal todavía.</p>';
+          return;
+        }
+        renderTrackRows(body, tracks);
+      } else if (activeNav === "buscar") {
+        titleEl.textContent = "Buscar";
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = tracks.filter((tr) => {
+          const hay = `${tr.title || ""} ${tr.artist || ""} ${tr.genre || ""} ${(tr.tags || []).join(" ")}`.toLowerCase();
+          return !q || hay.includes(q);
+        });
+        if (!filtered.length) {
+          body.innerHTML = '<p style="color:var(--muted);font-size:14px;">Sin coincidencias.</p>';
+          return;
+        }
+        renderTrackRows(body, filtered);
+      } else if (activeNav === "biblioteca") {
+        titleEl.textContent = "Biblioteca";
+        const liked = tracks.filter((tr) => tr.liked);
+        const following = getArtistKeys().filter((k) => artistProfiles[k] && artistProfiles[k].following);
+        body.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <button type="button" class="btn-secondary" id="libExportBtn">Exportar JSON</button>
+            <button type="button" class="btn-secondary" id="libQueueBtn">Cola / Audio</button>
+          </div>
+          <div class="archive-section-title"><span>Me gusta (${liked.length})</span></div>
+          <div id="libLikedList"></div>
+          <div class="archive-section-title"><span>Siguiendo (${following.length})</span></div>
+          <div id="libFollowingList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        `;
+        renderTrackRows($("libLikedList"), liked);
+        const fBox = $("libFollowingList");
+        following.forEach((key) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "artist-chip active";
+          b.textContent = artistProfiles[key].name || key;
+          b.onclick = () => {
+            activeArtistKey = key;
+            renderArtistProfile();
+            $("artistView").classList.add("open");
+          };
+          fBox.appendChild(b);
+        });
+        $("libExportBtn").onclick = () => $("exportJsonBtn").click();
+        $("libQueueBtn").onclick = () => openStudio("queue");
+      } else if (activeNav === "upgrade") {
+        titleEl.textContent = "Upgrade";
+        body.innerHTML = `
+          <div class="empty-state-box">
+            <div style="font-size:16px;font-weight:700;color:var(--accent);">Dark Archive Pro (Local)</div>
+            <p style="font-size:13px;color:#d4d4d8;line-height:1.45;">
+              Sin suscripciones ni pagos. Todo tu archivo vive en GitHub Pages, localStorage y tus copias JSON.
+            </p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="upgStudioBtn">Abrir Personalizar</button>
+              <button type="button" class="btn-secondary" id="upgExportBtn">Exportar JSON</button>
+            </div>
+          </div>
+        `;
+        $("upgStudioBtn").onclick = () => openStudio("track");
+        $("upgExportBtn").onclick = () => $("exportJsonBtn").click();
+      }
+    }
+
     function renderArtistSwitcher() {
       const bar = $("artistSwitcherBar");
       bar.innerHTML = "";
@@ -942,6 +1370,7 @@
           selectTrack(idx, true);
           $("artistView").classList.remove("open");
           $("behindView").classList.remove("open");
+          setPlayerExpanded(true);
         };
         row.querySelector("[data-play]").onclick = () => {
           if (idx === currentIdx) togglePlay();
@@ -1003,6 +1432,7 @@
             selectTrack(idx, true);
             $("artistView").classList.remove("open");
             $("behindView").classList.remove("open");
+            setPlayerExpanded(true);
           };
           spotList.appendChild(card);
         });
@@ -1063,12 +1493,14 @@
       }
 
       renderTags();
-      $("miniTitle").textContent = t ? t.title : "";
-      $("miniArtist").textContent = t ? t.artist : "";
+      $("miniTitle").textContent = t ? (t.title || "Sin título") : "Sin pista seleccionada";
+      $("miniArtist").textContent = t ? (t.artist || "Artista") : "Toca para abrir · Sube audio en Personalizar";
       $("miniLikeBtn").style.opacity = t && t.liked ? "1" : "0.45";
 
       renderPlayIcons();
+      renderHomeFeed();
       renderArtistProfile();
+      if ($("tabView").classList.contains("open")) renderTabView();
       drawWave();
     }
 
@@ -1146,16 +1578,26 @@
       });
       selectTrack(firstNewIdx, true);
       renderStudioQueue(); saveState();
-      toast(`${files.length} pista(s) anadida(s)`);
+      toast(`${files.length} pista(s) añadida(s)`);
     }
 
     $("mainPlayBtn").onclick = togglePlay;
     $("behindPlayBtn").onclick = togglePlay;
     $("miniPlayBtn").onclick = togglePlay;
+    $("miniExpandBtn").onclick = () => setPlayerExpanded(!isPlayerExpanded);
+    $("minimizePlayerBtn").onclick = () => setPlayerExpanded(false);
     $("prevTrackBtn").onclick = () => { if (tracks.length) selectTrack(currentIdx - 1, isPlaying); };
     $("nextTrackBtn").onclick = () => { if (tracks.length) selectTrack(currentIdx + 1, isPlaying); };
     $("openBehindBtn").onclick = () => $("behindView").classList.add("open");
     $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
+
+    document.querySelectorAll("#mainNavBar button").forEach((btn) => {
+      btn.onclick = () => switchNav(btn.dataset.nav);
+    });
+    $("tabSearchInput").oninput = (e) => {
+      searchQuery = e.target.value || "";
+      renderTabView();
+    };
 
     const openArtistProfile = () => {
       const t = currentTrack();
@@ -1168,8 +1610,12 @@
 
     $("playAllBtn").onclick = () => {
       const firstIdx = tracks.findIndex((tr) => tr.artist === activeArtistKey);
-      if (firstIdx >= 0) { selectTrack(firstIdx, true); $("artistView").classList.remove("open"); $("behindView").classList.remove("open"); }
-      else toast("Este artista no tiene pistas");
+      if (firstIdx >= 0) {
+        selectTrack(firstIdx, true);
+        $("artistView").classList.remove("open");
+        $("behindView").classList.remove("open");
+        setPlayerExpanded(true);
+      } else toast("Este artista no tiene pistas");
     };
 
     const toggleFollowActiveArtist = () => {
@@ -1192,6 +1638,7 @@
       f.reset(); f.followers.value = 0; f.followingCount.value = 0;
       $("newArtistModal").classList.add("open"); f.name.focus();
     };
+    $("homeAddArtistBtn").onclick = openNewArtistModal;
     $("quickAddArtistBtn").onclick = openNewArtistModal;
     $("artistViewAddBtn").onclick = openNewArtistModal;
     $("closeNewArtistBtn").onclick = () => $("newArtistModal").classList.remove("open");
@@ -1243,11 +1690,13 @@
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado de guardados"); };
     $("shareBtn").onclick = () => toast("Enlace copiado");
     $("castBtn").onclick = () => toast("Buscando dispositivos");
+    $("homeStudioBtn").onclick = () => openStudio("track");
+    $("tabOpenStudioBtn").onclick = () => openStudio("track");
     $("moreBtn").onclick = () => openStudio("track");
     $("behindMenuBtn").onclick = () => openStudio("track");
     $("queueQuickBtn").onclick = () => openStudio("queue");
-    $("focusCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); $("commentInput").focus(); };
-    $("behindCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("commentInput").focus(); };
+    $("focusCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
+    $("behindCommentBtn").onclick = () => { $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
     $("toggleDescBtn").onclick = () => {
       const el = $("behindDesc");
       const clamped = el.classList.toggle("clamped");
@@ -1261,7 +1710,7 @@
       const val = $("commentInput").value.trim();
       if (!t || !val) return;
       t.comments.push(val); $("commentInput").value = "";
-      render(); saveState(); toast("Comentario anadido");
+      render(); saveState(); toast("Comentario añadido");
     };
 
     $("waveBox").onclick = (e) => {
@@ -1425,7 +1874,7 @@
         likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "",
         audioUrl: "", liked: false, spotlight: false
       });
-      selectTrack(tracks.length - 1, false); renderStudioQueue(); saveState(); toast("Pista anadida");
+      selectTrack(tracks.length - 1, false); renderStudioQueue(); saveState(); toast("Pista añadida");
     };
 
     $("studioForm").onsubmit = (e) => {
