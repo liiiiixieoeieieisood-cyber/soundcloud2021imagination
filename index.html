@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SoundCloud 2021" />
-  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22SoundCloud%202021%22%2C%22short_name%22%3A%22SC%202021%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23000000%22%2C%22theme_color%22%3A%22%23000000%22%2C%22orientation%22%3A%22portrait%22%7D" />
+  <link id="pwaManifestLink" rel="manifest" href="./manifest.json" />
   <title>SoundCloud 2021 — Dark Archive Style</title>
   <style>
     :root {
@@ -690,23 +690,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    (function setupBlobManifest() {
-      const link = document.getElementById("pwaManifestLink");
-      if (!link || typeof Blob === "undefined") return;
-      const manifest = {
-        name: "SoundCloud 2021",
-        short_name: "SC 2021",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        background_color: "#000000",
-        theme_color: "#000000",
-        orientation: "portrait"
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      link.href = URL.createObjectURL(blob);
-    })();
-
     const STORAGE_KEY = "sc_2021_archive_state_v1";
     const artistProfiles = {};
     const tracks = [];
