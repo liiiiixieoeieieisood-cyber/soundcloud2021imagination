@@ -222,9 +222,32 @@
     .nav-bar .active { color: #fff; }
     .nav-bar .active svg { color: var(--accent); }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 500px; max-height: 90dvh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+    .activity-story-card {
+      width: 100%; max-width: 420px; background: #0c0c0e; border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .activity-story-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px;
+    }
+    .activity-story-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .activity-story-user img { width: 38px; height: 38px; border-radius: 999px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
+    .activity-story-stage {
+      position: relative; margin: 6px 14px; border-radius: 10px; overflow: hidden;
+      aspect-ratio: 1 / 1; background: #141418; border: 1px solid var(--border);
+    }
+    .activity-story-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .activity-story-overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 14px; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,0.92) 100%);
+    }
+    .activity-story-foot {
+      display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 14px; gap: 12px;
+    }
+
     .tabs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
     .tab-btn { padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
     .tab-btn.active { background: var(--surface-2); color: #fff; }
@@ -408,12 +431,12 @@
         <div class="archive-cta-row">
           <button id="playAllBtn" class="sc-play-all-btn" type="button"><svg class="icon-svg-fill" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg><span>Reproducir todo</span></button>
           <button id="followArtistBtn" class="sc-follow-btn" type="button">Seguir</button>
-          <button id="openArtistActivityBtn" class="ghost-btn" type="button">Actividad (2021)</button>
+          <button id="openArtistActivityBtn" class="ghost-btn" type="button">Actividad (Abr 2021)</button>
         </div>
         <p id="artistProfileBio" class="artist-bio"></p>
         <div id="artistAlbumsSection" style="display:none;"><div class="archive-section-title"><span>Álbumes / EPs</span></div><div class="spotlight-strip" id="artistAlbumsList"></div></div>
         <div id="spotlightSection" style="display:none;"><div class="archive-section-title"><span>Fijadas en spotlight</span></div><div class="spotlight-strip" id="spotlightList"></div></div>
-        <div class="archive-section-title"><span>Actividad reciente (2021)</span></div>
+        <div class="archive-section-title"><span>Actividad reciente (Abr 2021)</span></div>
         <div id="artistProfileActivityList" style="margin-bottom:14px;"></div>
         <div class="archive-section-title"><span>Pistas populares</span></div>
         <div id="popularTracksList"></div>
@@ -479,13 +502,7 @@
   </section>
 
   <div class="modal-backdrop" id="activityModal">
-    <div class="modal-card">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <h3 id="activityModalTitle" style="font-size:16px;">Actividad (2021)</h3>
-        <button type="button" id="closeActivityModalBtn" class="ghost-btn">Cerrar</button>
-      </div>
-      <div id="activityModalList"></div>
-    </div>
+    <div class="modal-card" id="activityModalCard"></div>
   </div>
 
   <div class="dock-wrap">
@@ -615,6 +632,7 @@
     const tracks = [];
     const albums = [];
     let artistActivity = [];
+    let activityAdvanceFn = null;
 
     let accounts = {};
     let activeAccountId = "default";
@@ -643,15 +661,15 @@
     const storageKeyForAccount = (id) => `sc_2021_archive_state_${id || "default"}`;
 
     const ACTIVITY_LABELS = {
-      track: "publicó una pista",
-      album: "publicó un álbum",
-      repost: "hizo repost",
+      track: "ha posteado una pista",
+      album: "ha posteado un álbum",
+      repost: "ha hecho repost",
       comment: "comentó en",
       like: "dio me gusta"
     };
 
     function archive2021Timestamp(offsetDays = 0, hour = 21, minute = 15) {
-      const base = new Date("2021-10-18T00:00:00Z").getTime();
+      const base = new Date("2021-04-18T00:00:00Z").getTime();
       return base - Math.max(0, offsetDays) * 86400000 + hour * 3600000 + minute * 60000;
     }
 
@@ -661,7 +679,7 @@
       const idx = artistActivity.length;
       const ts = typeof payload.at === "number"
         ? payload.at
-        : archive2021Timestamp(idx % 120, (14 + idx * 3) % 23, (idx * 17) % 60);
+        : archive2021Timestamp(idx % 17, (14 + idx * 3) % 23, (idx * 17) % 60);
       artistActivity.unshift({
         id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         artist: name,
@@ -693,11 +711,11 @@
             id: `fb_tr_${i}`,
             artist: artistName,
             type: "track",
-            label: "en archivo",
+            label: "ha posteado una pista",
             title: tr.title || "Sin título",
             targetIndex: i,
-            detail: tr.genre || "2021",
-            at: archive2021Timestamp(i * 4 + 1, 19, 0)
+            detail: tr.genre || "Abr 2021",
+            at: archive2021Timestamp(i * 3 + 1, 19, 0)
           });
         }
       });
@@ -707,11 +725,11 @@
             id: `fb_al_${al.id || i}`,
             artist: artistName,
             type: "album",
-            label: "álbum en archivo",
+            label: "ha posteado un álbum",
             title: al.title || "Álbum",
             targetId: al.id,
             detail: al.year || "2021",
-            at: archive2021Timestamp(i * 6 + 2, 18, 0)
+            at: archive2021Timestamp(i * 4 + 2, 18, 0)
           });
         }
       });
@@ -725,11 +743,11 @@
     function renderActivityFeed(container, artistName) {
       const list = getArtistActivityList(artistName);
       if (!list.length) {
-        container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin actividad de archivo (2021) registrada.</div>';
+        container.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin actividad de abril de 2021 registrada.</div>';
         return;
       }
-      container.innerHTML = list.map((item) => `
-        <button type="button" class="comment-item" data-act="${escapeHtml(item.id)}" style="width:100%;text-align:left;">
+      container.innerHTML = list.map((item, i) => `
+        <button type="button" class="comment-item" data-act-idx="${i}" style="width:100%;text-align:left;">
           <div style="min-width:0;">
             <div style="font-size:13px;font-weight:600;">
               ${escapeHtml(item.artist)} <span style="color:var(--muted);font-weight:400;">${escapeHtml(item.label)}</span>
@@ -740,28 +758,126 @@
           <span style="font-size:11px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;">${format2021Time(item.at)}</span>
         </button>
       `).join("");
-      container.querySelectorAll("[data-act]").forEach((btn) => {
-        btn.onclick = () => {
-          const item = list.find((x) => x.id === btn.dataset.act);
-          if (!item) return;
-          $("activityModal").classList.remove("open");
-          if (item.type === "album" && item.targetId) openAlbumView(item.targetId);
-          else if (item.targetIndex >= 0 && item.targetIndex < tracks.length) {
+      container.querySelectorAll("[data-act-idx]").forEach((btn) => {
+        btn.onclick = () => renderActivityStoryModal(artistName, Number(btn.dataset.actIdx || 0));
+      });
+    }
+
+    function closeActivityModal() {
+      activityAdvanceFn = null;
+      $("activityModal").classList.remove("open");
+    }
+
+    function renderActivityStoryModal(artistName, startIndex = 0) {
+      const prof = ensureArtistProfile(artistName);
+      const list = getArtistActivityList(artistName);
+      const modal = $("activityModal");
+      const card = $("activityModalCard");
+      let idx = Math.max(0, Math.min(startIndex, Math.max(0, list.length - 1)));
+
+      const paint = () => {
+        const item = list[idx];
+        if (!item) {
+          card.className = "activity-story-card";
+          card.innerHTML = `<div class="activity-story-head"><strong>${escapeHtml(artistName)}</strong><button type="button" class="ghost-btn" id="closeActCardBtn">✕</button></div><p style="padding:0 14px 16px;color:var(--muted);font-size:13px;">Sin actividad en abril de 2021.</p>`;
+          card.querySelector("#closeActCardBtn").onclick = closeActivityModal;
+          return;
+        }
+        const tr = (item.targetIndex >= 0 && tracks[item.targetIndex]) ? tracks[item.targetIndex] : null;
+        const al = item.type === "album" ? albums.find((a) => a.id === item.targetId) : null;
+        const cover = (tr && (tr.cover || tr.bg)) || (al && al.cover) || prof.avatar || fallbackImg;
+        const actionText = item.type === "album" ? "ha posteado un álbum" : item.type === "repost" ? "ha hecho repost" : "ha posteado una pista";
+
+        card.className = "activity-story-card";
+        card.innerHTML = `
+          <div class="activity-story-head">
+            <div class="activity-story-user">
+              <img src="${escapeHtml(prof.avatar || fallbackImg)}" alt="" />
+              <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(prof.name || artistName)}</div>
+                <div style="font-size:12px;color:var(--muted);">${actionText} · ${escapeHtml(format2021Time(item.at))}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <button type="button" class="ghost-btn" id="actPrevBtn" aria-label="Anterior">‹</button>
+              <button type="button" class="ghost-btn" id="actNextBtn" aria-label="Siguiente">›</button>
+              <button type="button" class="ghost-btn" id="closeActCardBtn" aria-label="Cerrar">✕</button>
+            </div>
+          </div>
+          <button type="button" class="activity-story-stage" id="actOpenTargetBtn">
+            <img src="${escapeHtml(cover)}" alt="" />
+            <div class="activity-story-overlay" style="text-align:left;">
+              <div style="font-size:16px;font-weight:700;">${escapeHtml(item.title || (tr && tr.title) || "Sin título")}</div>
+              <div style="font-size:13px;color:#d4d4d8;">${escapeHtml(artistName)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">▶ ${fmtCount(tr ? tr.plays : 0)} · ${fmtTime(tr ? tr.duration : 0)}</div>
+            </div>
+          </button>
+          <div class="activity-story-foot">
+            <button type="button" class="bottom-bar-btn" id="actSaveBtn" aria-label="Guardar">＋</button>
+            <div style="display:flex;align-items:center;gap:18px;">
+              <button type="button" class="bottom-bar-btn ${tr && tr.liked ? "liked" : ""}" id="actLikeBtn">♥ <span>${fmtCount(tr ? tr.likes : 0)}</span></button>
+              <button type="button" class="bottom-bar-btn" id="actRepostBtn">↻ <span>${fmtCount(tr ? tr.reposts : 0)}</span></button>
+              <button type="button" class="bottom-bar-btn" id="actMoreBtn" aria-label="Más">⋮</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector("#closeActCardBtn").onclick = closeActivityModal;
+        card.querySelector("#actPrevBtn").onclick = () => { idx = (idx - 1 + list.length) % list.length; paint(); };
+        card.querySelector("#actNextBtn").onclick = () => { idx = (idx + 1) % list.length; paint(); };
+        card.querySelector("#actOpenTargetBtn").onclick = () => {
+          closeActivityModal();
+          if (al) openAlbumView(al.id);
+          else if (item.targetIndex >= 0) {
             selectTrack(item.targetIndex, true);
             $("artistView").classList.remove("open");
             $("behindView").classList.remove("open");
             setPlayerExpanded(true);
           }
         };
-      });
+        card.querySelector("#actLikeBtn").onclick = () => {
+          if (!tr) return;
+          tr.liked = !tr.liked;
+          tr.likes = Math.max(0, (tr.likes || 0) + (tr.liked ? 1 : -1));
+          saveState(); render(); paint();
+        };
+        card.querySelector("#actRepostBtn").onclick = () => {
+          if (!tr) return;
+          tr.reposts = (tr.reposts || 0) + 1;
+          saveState(); render(); paint();
+        };
+        card.querySelector("#actSaveBtn").onclick = () => toast("Guardado en biblioteca");
+        card.querySelector("#actMoreBtn").onclick = () => { closeActivityModal(); openStudio("track"); };
+      };
+
+      activityAdvanceFn = () => {
+        if (idx + 1 < list.length) {
+          idx += 1;
+          const nextItem = list[idx];
+          if (nextItem && typeof nextItem.targetIndex === "number" && nextItem.targetIndex >= 0) {
+            selectTrack(nextItem.targetIndex, true);
+          }
+          paint();
+        } else {
+          closeActivityModal();
+        }
+      };
+
+      paint();
+      modal.classList.add("open");
+    }
+
+    function syncActivityModalWithTrackEnd() {
+      const modal = $("activityModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      if (typeof activityAdvanceFn === "function") activityAdvanceFn();
+      else closeActivityModal();
     }
 
     function openActivityModal(artistName) {
       const name = artistName || activeArtistKey || (currentTrack() && currentTrack().artist) || "";
       if (!name) return;
-      $("activityModalTitle").textContent = `${name} · Actividad 2021`;
-      renderActivityFeed($("activityModalList"), name);
-      $("activityModal").classList.add("open");
+      renderActivityStoryModal(name, 0);
     }
 
     function loadAccountsRegistry() {
@@ -833,8 +949,8 @@
       if (Array.isArray(data.albums)) data.albums.forEach((al, i) => { if (al) albums.push({ id: al.id || `alb_${Date.now()}_${i}`, title: al.title || "Álbum sin título", artist: al.artist || "", year: al.year || "2021", cover: al.cover || "", bio: al.bio || "", trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices.filter((n) => typeof n === "number") : [] }); });
       if (Array.isArray(data.artistActivity)) artistActivity = data.artistActivity.slice(0, 250);
       if (!artistActivity.length) {
-        tracks.forEach((tr, i) => { if (tr.artist) recordActivity(tr.artist, "track", { title: tr.title || "Sin título", targetIndex: i, detail: tr.genre || "Archivo 2021", at: archive2021Timestamp(i * 5 + 3, 20, 10) }); });
-        albums.forEach((al, i) => { if (al.artist) recordActivity(al.artist, "album", { title: al.title || "Álbum", targetId: al.id, detail: al.year || "2021", at: archive2021Timestamp(i * 9 + 1, 18, 30) }); });
+        tracks.forEach((tr, i) => { if (tr.artist) recordActivity(tr.artist, "track", { title: tr.title || "Sin título", targetIndex: i, detail: tr.genre || "Abr 2021", at: archive2021Timestamp(i * 3 + 2, 20, 10) }); });
+        albums.forEach((al, i) => { if (al.artist) recordActivity(al.artist, "album", { title: al.title || "Álbum", targetId: al.id, detail: al.year || "2021", at: archive2021Timestamp(i * 5 + 1, 18, 30) }); });
       }
       if (typeof data.zoomLevel === "number") zoomLevel = data.zoomLevel;
       shuffleOn = Boolean(data.shuffleOn);
@@ -996,7 +1112,7 @@
         const tile = document.createElement("div");
         tile.className = "home-artist-tile";
         tile.innerHTML = `
-          <button type="button" class="avatar-ring-btn ${hasArtistActivity(key) ? "has-activity" : ""}" title="Ver actividad 2021">
+          <button type="button" class="avatar-ring-btn ${hasArtistActivity(key) ? "has-activity" : ""}" title="Ver actividad Abr 2021">
             <img class="home-artist-avatar" src="${escapeHtml(p.avatar || fallbackImg)}" alt="" />
           </button>
           <button type="button" class="home-artist-label">${escapeHtml(p.name || key)}</button>
@@ -1148,7 +1264,7 @@
     function selectTrack(idx, autoPlay = false) { if (!tracks.length) { currentIdx = -1; isPlaying = false; currentTime = 0; stopSynthLoop(); audioEl.pause(); audioEl.removeAttribute("src"); render(); saveState(); return; } currentIdx = ((idx % tracks.length) + tracks.length) % tracks.length; currentTime = 0; const t = tracks[currentIdx]; activeArtistKey = t.artist || activeArtistKey; if (t.audioUrl) { stopSynthLoop(); audioEl.src = t.audioUrl; audioEl.currentTime = 0; if (autoPlay) audioEl.play().then(() => { isPlaying = true; render(); }).catch(() => {}); else { audioEl.pause(); isPlaying = false; } } else { audioEl.pause(); audioEl.removeAttribute("src"); isPlaying = autoPlay; if (autoPlay) startSynthLoop(); else stopSynthLoop(); } render(); saveState(); }
     function selectNextTrack(autoPlay = true) { if (!tracks.length) return; if (shuffleOn && tracks.length > 1) { let n = Math.floor(Math.random() * tracks.length); if (n === currentIdx) n = (currentIdx + 1) % tracks.length; selectTrack(n, autoPlay); } else selectTrack(currentIdx + 1, autoPlay); }
     async function togglePlay() { const t = currentTrack(); if (!t) { openStudio("queue"); return; } if (!t.audioUrl && t.audioId) { const blob = await loadTrackAudioBlob(t.audioId); if (blob) t.audioUrl = URL.createObjectURL(blob); } isPlaying = !isPlaying; if (t.audioUrl) { if (audioEl.src !== t.audioUrl) audioEl.src = t.audioUrl; if (isPlaying) await audioEl.play().catch(() => {}); else audioEl.pause(); } else { if (isPlaying) startSynthLoop(); else stopSynthLoop(); } render(); }
-    function addAudioFiles(fileList) { const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg)$/i.test(f.name)); if (!files.length) return; const baseArtist = (currentTrack() && currentTrack().artist) || activeArtistKey || ""; if (baseArtist) ensureArtistProfile(baseArtist); const firstNewIdx = tracks.length; files.forEach((file, i) => { const audioId = createAudioId(`batch_${i}`); saveTrackAudioBlob(audioId, file); const title = file.name.replace(/\.[^.]+$/, ""); const newIdx = tracks.length; tracks.push({ title, artist: baseArtist, genre: "", tags: [], releaseDate: "2021", plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false }); if (baseArtist) recordActivity(baseArtist, "track", { title, targetIndex: newIdx, detail: "Subida en archivo 2021" }); }); selectTrack(firstNewIdx, true); renderStudioQueue(); saveState(); toast(`${files.length} pista(s) añadida(s)`); }
+    function addAudioFiles(fileList) { const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg)$/i.test(f.name)); if (!files.length) return; const baseArtist = (currentTrack() && currentTrack().artist) || activeArtistKey || ""; if (baseArtist) ensureArtistProfile(baseArtist); const firstNewIdx = tracks.length; files.forEach((file, i) => { const audioId = createAudioId(`batch_${i}`); saveTrackAudioBlob(audioId, file); const title = file.name.replace(/\.[^.]+$/, ""); const newIdx = tracks.length; tracks.push({ title, artist: baseArtist, genre: "", tags: [], releaseDate: "2021", plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false }); if (baseArtist) recordActivity(baseArtist, "track", { title, targetIndex: newIdx, detail: "Abr 2021" }); }); selectTrack(firstNewIdx, true); renderStudioQueue(); saveState(); toast(`${files.length} pista(s) añadida(s)`); }
 
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((btn) => { btn.onclick = () => { const inp = $("commentInput"); inp.value = `${inp.value}${btn.dataset.emoji}`; inp.focus(); }; });
     $("shuffleBtn").onclick = () => { shuffleOn = !shuffleOn; renderPlayIcons(); saveState(); toast(shuffleOn ? "Aleatorio activado" : "Aleatorio desactivado"); };
@@ -1160,6 +1276,7 @@
     $("behindCover").onclick = () => { const t = currentTrack(); $("coverLightboxImg").src = (t && (t.cover || t.bg)) || fallbackImg; $("coverLightbox").classList.add("open"); };
     $("closeCoverLightboxBtn").onclick = () => $("coverLightbox").classList.remove("open");
     $("coverLightbox").onclick = (e) => { if (e.target === $("coverLightbox")) $("coverLightbox").classList.remove("open"); };
+    $("activityModal").onclick = (e) => { if (e.target === $("activityModal")) closeActivityModal(); };
     $("backFromAlbumBtn").onclick = () => $("albumView").classList.remove("open"); $("albumEditBtn").onclick = () => openStudio("albums");
     $("albumPlayAllBtn").onclick = () => { const al = albums.find((a) => a.id === activeAlbumId); const fi = al && al.trackIndices.find((i) => i >= 0 && i < tracks.length); if (fi >= 0) { selectTrack(fi, true); $("albumView").classList.remove("open"); setPlayerExpanded(true); } };
     $("queueQuickBtn").onclick = () => { renderQueueView(); $("queueView").classList.add("open"); };
@@ -1167,7 +1284,6 @@
     $("queueManageBtn").onclick = () => { $("queueView").classList.remove("open"); openStudio("queue"); };
     $("artistProfileRingBtn").onclick = () => openActivityModal(activeArtistKey);
     $("openArtistActivityBtn").onclick = () => openActivityModal(activeArtistKey);
-    $("closeActivityModalBtn").onclick = () => $("activityModal").classList.remove("open");
     document.querySelectorAll("#mainNavBar button").forEach((btn) => { btn.onclick = () => switchNav(btn.dataset.nav); });
     $("tabSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; renderTabView(); };
     const openArtistProfile = () => { const t = currentTrack(); activeArtistKey = (t && t.artist) || activeArtistKey || getArtistKeys()[0] || ""; renderArtistProfile(); $("artistView").classList.add("open"); };
@@ -1182,7 +1298,7 @@
     $("zoomBtn").onclick = () => { zoomLevel = zoomLevel >= 1.8 ? 1.2 : Number((zoomLevel + 0.2).toFixed(1)); drawWave(); saveState(); };
     const toggleLike = () => { const t = currentTrack(); if (!t) return; t.liked = !t.liked; t.likes = Math.max(0, t.likes + (t.liked ? 1 : -1)); render(); saveState(); };
     $("likeBtn").onclick = toggleLike; $("behindLikeBtn").onclick = toggleLike; $("miniLikeBtn").onclick = toggleLike;
-    $("repostBtn").onclick = () => { const t = currentTrack(); if (t) { t.reposts += 1; if (t.artist) recordActivity(t.artist, "repost", { title: t.title || "Sin título", targetIndex: currentIdx, detail: "Repost en archivo 2021" }); render(); saveState(); } };
+    $("repostBtn").onclick = () => { const t = currentTrack(); if (t) { t.reposts += 1; if (t.artist) recordActivity(t.artist, "repost", { title: t.title || "Sin título", targetIndex: currentIdx, detail: "Abr 2021" }); render(); saveState(); } };
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado de guardados"); };
     $("shareBtn").onclick = () => toast("Enlace copiado"); $("castBtn").onclick = () => toast("Buscando dispositivos");
     $("homeAccountBtn").onclick = () => openStudio("account"); $("homeStudioBtn").onclick = () => openStudio("track"); $("tabOpenStudioBtn").onclick = () => openStudio("track");
@@ -1198,7 +1314,12 @@
 
     audioEl.ontimeupdate = () => { if (!isScrubbing) { currentTime = audioEl.currentTime; drawWave(); } };
     audioEl.onloadedmetadata = () => { const t = currentTrack(); if (t && isFinite(audioEl.duration)) { t.duration = audioEl.duration; render(); saveState(); } };
-    audioEl.onended = () => { if (!tracks.length) return; if (repeatMode === "one") { audioEl.currentTime = 0; audioEl.play().catch(() => {}); } else if (repeatMode === "all" || shuffleOn || currentIdx < tracks.length - 1) selectNextTrack(true); else { isPlaying = false; renderPlayIcons(); } };
+    audioEl.onended = () => {
+      if (!tracks.length) { syncActivityModalWithTrackEnd(); return; }
+      if (repeatMode === "one") { audioEl.currentTime = 0; audioEl.play().catch(() => {}); }
+      else if (repeatMode === "all" || shuffleOn || currentIdx < tracks.length - 1) { selectNextTrack(true); syncActivityModalWithTrackEnd(); }
+      else { isPlaying = false; renderPlayIcons(); syncActivityModalWithTrackEnd(); }
+    };
     const dropZone = $("dropZone"); dropZone.ondragover = (e) => e.preventDefault(); dropZone.ondrop = (e) => { e.preventDefault(); addAudioFiles(e.dataTransfer.files); };
 
     function setStudioTab(tabName) { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName)); document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`)); }
@@ -1278,7 +1399,7 @@
         const typedAudioUrl = (f.audioUrl.value || "").trim();
         if (pendingTrackAudioFile) { await saveTrackAudioBlob(t.audioId, pendingTrackAudioFile); t.audioUrl = URL.createObjectURL(pendingTrackAudioFile); pendingTrackAudioFile = null; if (currentIdx === tracks.indexOf(t)) { stopSynthLoop(); audioEl.src = t.audioUrl; currentTime = 0; if (isPlaying) audioEl.play().catch(() => {}); } }
         else if (typedAudioUrl) { t.audioUrl = typedAudioUrl; if (currentIdx === tracks.indexOf(t)) { stopSynthLoop(); audioEl.src = t.audioUrl; if (isPlaying) audioEl.play().catch(() => {}); } }
-        if (wasNewTrack && newArtist) recordActivity(newArtist, "track", { title: t.title || "Sin título", targetIndex: currentIdx, detail: t.genre || "Archivo 2021" });
+        if (wasNewTrack && newArtist) recordActivity(newArtist, "track", { title: t.title || "Sin título", targetIndex: currentIdx, detail: t.genre || "Abr 2021" });
       }
       const editedName = f.profileName.value.trim();
       if (editingProfileKey && artistProfiles[editingProfileKey]) {
