@@ -460,9 +460,9 @@
         </div>
         <button class="play-circle-white" id="behindPlayBtn" type="button"><svg id="behindPlayIcon" class="icon-svg-fill" style="width:20px;height:20px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
       </div>
-      <div class="desc-box">
+      <div class="desc-box" id="behindDescBox" style="display:none;">
         <div id="behindDesc" class="desc-text clamped"></div>
-        <button id="toggleDescBtn" class="link-btn" type="button"><span id="toggleDescLabel">Mostrar más</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button id="toggleDescBtn" class="link-btn" type="button" style="display:none;"><span id="toggleDescLabel">Mostrar más</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
       </div>
       <div class="tags-row" id="behindTags"></div>
       <div class="archive-section-title"><span>Comentarios</span></div>
@@ -1114,6 +1114,27 @@
       });
     }
 
+    function syncDescriptionClampState(rawText) {
+      const box = $("behindDescBox"), el = $("behindDesc"), btn = $("toggleDescBtn");
+      const text = String(rawText || "").trim();
+      if (!text) {
+        box.style.display = "none";
+        btn.style.display = "none";
+        el.classList.add("clamped");
+        btn.classList.remove("expanded");
+        $("toggleDescLabel").textContent = "Mostrar más";
+        return;
+      }
+      box.style.display = "block";
+      const isExpanded = btn.classList.contains("expanded");
+      el.classList.toggle("clamped", !isExpanded);
+      requestAnimationFrame(() => {
+        const overflows = el.scrollHeight > el.clientHeight + 1;
+        btn.style.display = (overflows || isExpanded) ? "inline-flex" : "none";
+        $("toggleDescLabel").textContent = isExpanded ? "Mostrar menos" : "Mostrar más";
+      });
+    }
+
     function syncArtistSuggestions() {
       const dl = $("artistSuggestions"); dl.innerHTML = "";
       getArtistKeys().forEach((k) => {
@@ -1438,7 +1459,9 @@
       $("behindStatsText").textContent = t ? `${fmtCount(t.plays)} · ${fmtTime(t.duration)} · ${t.releaseDate || "2021"}${genrePart}` : "0 · 0:00 · 2021";
       $("behindLikeCount").textContent = t ? fmtCount(t.likes) : "0"; $("behindLikeBtn").classList.toggle("liked", Boolean(t && t.liked));
       $("repostCount").textContent = t ? fmtCount(t.reposts) : "0"; $("behindCommentCount").textContent = t ? fmtCount(t.comments.length) : "0";
-      renderDescriptionWithMentions($("behindDesc"), (t && t.description) || "");
+      const rawDesc = (t && t.description) || "";
+      renderDescriptionWithMentions($("behindDesc"), rawDesc);
+      syncDescriptionClampState(rawDesc);
 
       const tagsEl = $("behindTags"); tagsEl.innerHTML = "";
       const tagItems = [];
@@ -1494,7 +1517,7 @@
     $("mainPlayBtn").onclick = togglePlay; $("behindPlayBtn").onclick = togglePlay; $("miniPlayBtn").onclick = togglePlay;
     $("miniExpandBtn").onclick = () => setPlayerExpanded(!isPlayerExpanded); $("minimizePlayerBtn").onclick = () => setPlayerExpanded(false);
     $("prevTrackBtn").onclick = () => { if (tracks.length) selectTrack(currentIdx - 1, isPlaying); }; $("nextTrackBtn").onclick = () => { if (tracks.length) selectNextTrack(isPlaying); };
-    $("openBehindBtn").onclick = () => $("behindView").classList.add("open"); $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
+    $("openBehindBtn").onclick = () => { $("behindView").classList.add("open"); const t = currentTrack(); syncDescriptionClampState((t && t.description) || ""); }; $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
     $("behindCover").onclick = () => { const t = currentTrack(); $("coverLightboxImg").src = (t && (t.cover || t.bg)) || fallbackImg; $("coverLightbox").classList.add("open"); };
     $("closeCoverLightboxBtn").onclick = () => $("coverLightbox").classList.remove("open");
     $("coverLightbox").onclick = (e) => { if (e.target === $("coverLightbox")) $("coverLightbox").classList.remove("open"); };
@@ -1546,7 +1569,13 @@
     $("homeAccountBtn").onclick = () => openStudio("account"); $("homeStudioBtn").onclick = () => openStudio("track"); $("tabOpenStudioBtn").onclick = () => openStudio("track");
     $("moreBtn").onclick = () => openStudio("track"); $("behindMenuBtn").onclick = () => openStudio("track");
     $("focusCommentBtn").onclick = () => { $("behindView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); }; $("behindCommentBtn").onclick = () => { $("behindView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
-    $("toggleDescBtn").onclick = () => { const el = $("behindDesc"), clamped = el.classList.toggle("clamped"); $("toggleDescBtn").classList.toggle("expanded", !clamped); $("toggleDescLabel").textContent = clamped ? "Mostrar más" : "Mostrar menos"; };
+    $("toggleDescBtn").onclick = () => {
+      const el = $("behindDesc"), btn = $("toggleDescBtn");
+      const expanded = !btn.classList.contains("expanded");
+      btn.classList.toggle("expanded", expanded);
+      el.classList.toggle("clamped", !expanded);
+      $("toggleDescLabel").textContent = expanded ? "Mostrar menos" : "Mostrar más";
+    };
     $("commentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("commentInput").value.trim(); if (!t || !val) return; const ts = Math.floor(currentTime || 0); t.comments.push({ time: ts, text: val }); if (t.artist) recordActivity(t.artist, "comment", { title: t.title || "Sin título", targetIndex: currentIdx, detail: `${fmtTime(ts)} · ${val}`, at: Date.now() }); $("commentInput").value = ""; render(); saveState(); toast("Comentario añadido"); };
 
     const waveBox = $("waveBox");
@@ -1689,6 +1718,7 @@
         }
         else if (albTitle) { const now = Date.now(); const yearStr = (f.albumYear.value || "2021").trim(); const na = { id: `alb_${now}_${Math.random().toString(36).slice(2, 6)}`, title: albTitle, artist: albArtist, year: yearStr, createdAt: now, cover: (f.albumCoverUrl.value || "").trim(), bio: f.albumBio.value || "", trackIndices: checkedIndices }; albums.unshift(na); activeAlbumId = na.id; if (albArtist) recordActivity(albArtist, "album", { title: albTitle, targetId: na.id, detail: "", at: yearStr || now }); }
       }
+      $("toggleDescBtn").classList.remove("expanded");
       $("studioModal").classList.remove("open"); render(); saveState(); toast("Cambios guardados");
     };
 
