@@ -284,7 +284,7 @@
     .bottom-stack {
       position: relative;
       z-index: 2;
-      padding: 10px 16px calc(134px + env(safe-area-inset-bottom));
+      padding: 10px 16px calc(108px + env(safe-area-inset-bottom));
     }
     .story-meta { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; min-height: 44px; }
     .track-title { font-size: 19px; font-weight: 700; line-height: 1.2; }
@@ -311,16 +311,17 @@
     }
 
     .comment-capsule {
-      display: flex; align-items: center; gap: 8px;
-      background: rgba(14, 14, 16, 0.78); border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 999px; padding: 6px 14px; margin-bottom: 14px; backdrop-filter: blur(8px);
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(14, 14, 16, 0.84); border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 999px; padding: 6px 12px; margin-bottom: 12px; backdrop-filter: blur(8px);
     }
     .comment-capsule input { flex: 1; background: transparent; border: 0; outline: none; font-size: 15px; min-width: 0; }
-    .comment-capsule button { font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 6px; }
+    .comment-capsule button { font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 5px; }
+    .comment-capsule button[data-emoji] { font-size: 15px; padding: 2px 4px; }
 
     .bottom-bar-88125 {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 6px 4px 2px; font-size: 14px; font-variant-numeric: tabular-nums;
+      padding: 4px 4px 0; font-size: 14px; font-variant-numeric: tabular-nums;
     }
     .bottom-bar-btn { display: inline-flex; align-items: center; gap: 6px; color: #f5f5f7; }
     .bottom-bar-btn.liked { color: var(--accent); font-weight: 600; }
@@ -504,25 +505,27 @@
     }
     .album-check-item input { width: auto; }
 
-    /* Persistent Dock (always visible) */
+    /* Persistent Dock (flat classic SoundCloud bar) */
     .dock-wrap {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.96);
+      background: #0b0b0d;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       display: block;
     }
     .mini-player {
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: 0 10px 8px;
-      padding: 10px 14px;
-      border-radius: 24px;
-      background: #1c1c20;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      margin: 0;
+      padding: 9px 14px;
+      border-radius: 0;
+      background: #141417;
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .mini-expand-btn {
       min-width: 0;
@@ -679,6 +682,9 @@
 
       <form class="comment-capsule" id="commentForm">
         <input id="commentInput" type="text" placeholder="Comentario..." autocomplete="off" />
+        <button type="button" data-emoji="🔥" aria-label="Fuego">🔥</button>
+        <button type="button" data-emoji="👏" aria-label="Aplausos">👏</button>
+        <button type="button" data-emoji="🥺" aria-label="Carita tierna">🥺</button>
         <button type="submit">Enviar</button>
       </form>
 
@@ -1322,13 +1328,13 @@
 
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, w, h);
-      const bars = 64;
+      const bars = 88;
       const gap = w / bars;
       for (let i = 0; i < bars; i++) {
         const norm = i / bars;
-        const amp = (0.35 + 0.65 * Math.abs(Math.sin(i * 0.42 + Math.max(0, currentIdx) * 1.7))) * h * 0.85;
+        const amp = (0.32 + 0.68 * Math.abs(Math.sin(i * 0.44 + Math.max(0, currentIdx) * 1.7))) * h * 0.88;
         ctx.fillStyle = norm <= ratio ? "#ff5500" : "rgba(255,255,255,0.34)";
-        ctx.fillRect(i * gap, h - amp, Math.max(2, gap * 0.58), amp);
+        ctx.fillRect(i * gap, h - amp, Math.max(1.5, gap * 0.56), amp);
       }
 
       const rctx = refCanvas.getContext("2d");
@@ -1893,6 +1899,14 @@
       renderStudioQueue(); saveState();
       toast(`${files.length} pista(s) añadida(s) y guardada(s)`);
     }
+
+    document.querySelectorAll("#commentForm button[data-emoji]").forEach((btn) => {
+      btn.onclick = () => {
+        const inp = $("commentInput");
+        inp.value = `${inp.value}${btn.dataset.emoji}`;
+        inp.focus();
+      };
+    });
 
     $("mainPlayBtn").onclick = togglePlay;
     $("behindPlayBtn").onclick = togglePlay;
