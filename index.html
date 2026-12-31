@@ -119,6 +119,18 @@
     .icon-svg { width: 22px; height: 22px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
     .icon-svg-fill { width: 20px; height: 20px; display: block; fill: currentColor; }
 
+    .queue-icon-btn {
+      width: 34px; height: 34px; border-radius: 999px;
+      display: grid; place-items: center; color: var(--muted);
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .queue-icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .queue-icon-btn.active { color: var(--accent); }
+    .queue-icon-btn svg {
+      width: 20px; height: 20px; fill: none; stroke: currentColor;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+    }
+
     .behind-scroll { flex: 1; overflow-y: auto; padding: 8px 16px 154px; }
     .behind-header { display: flex; gap: 15px; align-items: flex-start; margin-top: 4px; }
     .behind-cover { width: 124px; height: 124px; border-radius: 6px; object-fit: cover; background: #141416; border: 1px solid var(--border); flex-shrink: 0; }
@@ -281,8 +293,6 @@
         <button class="story-pill-btn" id="openBehindBtn" type="button"><span>|||</span><span>Sobre esta pista</span></button>
       </div>
       <div class="top-actions">
-        <button class="ghost-btn" id="shuffleBtn" type="button" title="Aleatorio">🔀</button>
-        <button class="ghost-btn" id="repeatBtn" type="button" title="Repetir">🔁</button>
         <button class="ghost-btn" id="zoomBtn" type="button">Zoom 1.3x</button>
         <button class="ghost-btn" id="openStudioBtn" type="button">Personalizar</button>
       </div>
@@ -315,7 +325,7 @@
         <button class="bottom-bar-btn" id="likeBtn" type="button"><svg class="icon-svg-fill" style="width:19px;height:19px;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="likeCount">0</span></button>
         <button class="bottom-bar-btn" id="focusCommentBtn" type="button"><svg class="icon-svg" style="width:19px;height:19px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="commentCount">0</span></button>
         <button class="bottom-bar-btn" id="shareBtn" type="button"><svg class="icon-svg" style="width:19px;height:19px;" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></button>
-        <button class="bottom-bar-btn" id="queueQuickBtn" type="button"><svg class="icon-svg" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M16 15l5 3-5 3v-6z"/></svg></button>
+        <button class="bottom-bar-btn" id="queueQuickBtn" type="button" aria-label="A continuación"><svg class="icon-svg" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M16 15l5 3-5 3v-6z"/></svg></button>
         <button class="bottom-bar-btn" id="moreBtn" type="button"><svg class="icon-svg-fill" style="width:19px;height:19px;" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
       </div>
     </section>
@@ -417,6 +427,41 @@
       <p id="albumViewBio" class="artist-bio" style="margin-bottom:12px;"></p>
       <div class="archive-section-title"><span>Tracklist</span></div>
       <div id="albumTracklist"></div>
+    </div>
+  </section>
+
+  <section class="album-view" id="queueView" style="z-index:45;">
+    <div class="behind-top">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <button id="closeQueueViewBtn" type="button" aria-label="Cerrar cola" style="width:32px;height:32px;display:grid;place-items:center;">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <span style="font-size:17px;font-weight:700;">A continuación</span>
+      </div>
+      <div class="behind-top-right" style="gap:6px;">
+        <button class="queue-icon-btn" id="shuffleBtn" type="button" title="Aleatorio" aria-label="Aleatorio">
+          <svg viewBox="0 0 24 24">
+            <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
+          </svg>
+        </button>
+        <button class="queue-icon-btn" id="repeatBtn" type="button" title="Repetir" aria-label="Repetir">
+          <svg id="repeatSvgPath" viewBox="0 0 24 24">
+            <path d="M17 2l4 4-4 4"/>
+            <path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+            <path d="M7 22l-4-4 4-4"/>
+            <path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="behind-scroll">
+      <div class="archive-section-title"><span>Reproduciendo ahora</span></div>
+      <div id="queueCurrentBox" class="queue-item active" style="margin-bottom:14px;"></div>
+      <div class="archive-section-title">
+        <span>Cola</span>
+        <button type="button" class="ghost-btn" id="queueManageBtn">Subir / JSON</button>
+      </div>
+      <div id="queueViewList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
   </section>
 
@@ -731,12 +776,19 @@
     function renderPlayIcons() {
       const path = isPlaying ? '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>' : '<path d="M7 4l13 8-13 8V4z"/>';
       $("mainPlayIcon").innerHTML = path; $("behindPlayIcon").innerHTML = path; $("miniPlayIcon").innerHTML = path;
-      $("shuffleBtn").classList.toggle("active", shuffleOn); $("repeatBtn").classList.toggle("active", repeatMode !== "none"); $("repeatBtn").textContent = repeatMode === "one" ? "🔂" : "🔁";
+      $("shuffleBtn").classList.toggle("active", shuffleOn);
+      $("repeatBtn").classList.toggle("active", repeatMode !== "none");
+      const repeatSvg = $("repeatSvgPath");
+      if (repeatSvg) {
+        repeatSvg.innerHTML = repeatMode === "one"
+          ? '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4" stroke-width="2.2"/>'
+          : '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>';
+      }
     }
 
     function setPlayerExpanded(expanded, syncNav = true) { isPlayerExpanded = Boolean(expanded); $("playerView").classList.toggle("open", isPlayerExpanded); if (syncNav && isPlayerExpanded) { activeNav = "inicio"; $("tabView").classList.remove("open"); syncNavButtons(); } if (isPlayerExpanded) { waveW = 0; drawWave(); } }
     const syncNavButtons = () => document.querySelectorAll("#mainNavBar button").forEach((b) => b.classList.toggle("active", b.dataset.nav === activeNav));
-    function switchNav(tab) { activeNav = tab; syncNavButtons(); $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); $("albumView").classList.remove("open"); if (tab === "inicio") { $("tabView").classList.remove("open"); setPlayerExpanded(false, false); renderHomeFeed(); } else { setPlayerExpanded(false, false); $("tabView").classList.add("open"); renderTabView(); } }
+    function switchNav(tab) { activeNav = tab; syncNavButtons(); $("behindView").classList.remove("open"); $("artistView").classList.remove("open"); $("albumView").classList.remove("open"); $("queueView").classList.remove("open"); if (tab === "inicio") { $("tabView").classList.remove("open"); setPlayerExpanded(false, false); renderHomeFeed(); } else { setPlayerExpanded(false, false); $("tabView").classList.add("open"); renderTabView(); } }
 
     function renderAlbumCards(container, list) {
       container.innerHTML = "";
@@ -837,6 +889,38 @@
       renderTrackRows($("artistTracksList"), artistTracks);
     }
 
+    function renderQueueView() {
+      const cur = currentTrack();
+      $("queueCurrentBox").innerHTML = cur
+        ? `<img class="archive-thumb" src="${escapeHtml(cur.cover || cur.bg || fallbackImg)}" alt="" />
+           <div style="flex:1;min-width:0;">
+             <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(cur.title || "Sin título")}</div>
+             <div style="font-size:12px;color:var(--muted);">${escapeHtml(cur.artist || "")} · ${isPlaying ? "Reproduciendo" : "En pausa"}</div>
+           </div>`
+        : `<div style="font-size:13px;color:var(--muted);">Sin pista seleccionada</div>`;
+
+      const box = $("queueViewList");
+      box.innerHTML = "";
+      tracks.forEach((tr, idx) => {
+        const row = document.createElement("div");
+        row.className = `queue-item ${idx === currentIdx ? "active" : ""}`;
+        row.innerHTML = `
+          <img class="archive-thumb" style="width:46px;height:46px;" src="${escapeHtml(tr.cover || tr.bg || fallbackImg)}" alt="" />
+          <button type="button" style="flex:1;min-width:0;text-align:left;">
+            <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tr.title || "")}</div>
+            <div style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tr.artist || "")}</div>
+          </button>
+          <button type="button" class="queue-move" title="Subir">↑</button>
+          <button type="button" class="queue-move" title="Bajar">↓</button>
+          <span style="color:var(--muted);padding:0 4px;letter-spacing:-1px;" aria-hidden="true">:::</span>
+        `;
+        row.children[1].onclick = () => { selectTrack(idx, true); renderQueueView(); };
+        row.children[2].onclick = () => { swapTracks(idx, idx - 1); renderQueueView(); };
+        row.children[3].onclick = () => { swapTracks(idx, idx + 1); renderQueueView(); };
+        box.appendChild(row);
+      });
+    }
+
     function render() {
       syncArtistSuggestions();
       const t = currentTrack(), profile = ensureArtistProfile(t ? t.artist : activeArtistKey);
@@ -870,6 +954,7 @@
       $("miniLikeBtn").style.opacity = t && t.liked ? "1" : "0.45";
 
       renderPlayIcons(); updateMediaSession();
+      if ($("queueView").classList.contains("open")) renderQueueView();
       if (activeNav === "inicio" && !isPlayerExpanded) renderHomeFeed();
       if ($("tabView").classList.contains("open")) renderTabView();
       if ($("artistView").classList.contains("open")) renderArtistProfile();
@@ -893,6 +978,9 @@
     $("openBehindBtn").onclick = () => $("behindView").classList.add("open"); $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
     $("backFromAlbumBtn").onclick = () => $("albumView").classList.remove("open"); $("albumEditBtn").onclick = () => openStudio("albums");
     $("albumPlayAllBtn").onclick = () => { const al = albums.find((a) => a.id === activeAlbumId); const fi = al && al.trackIndices.find((i) => i >= 0 && i < tracks.length); if (fi >= 0) { selectTrack(fi, true); $("albumView").classList.remove("open"); setPlayerExpanded(true); } };
+    $("queueQuickBtn").onclick = () => { renderQueueView(); $("queueView").classList.add("open"); };
+    $("closeQueueViewBtn").onclick = () => $("queueView").classList.remove("open");
+    $("queueManageBtn").onclick = () => { $("queueView").classList.remove("open"); openStudio("queue"); };
     document.querySelectorAll("#mainNavBar button").forEach((btn) => { btn.onclick = () => switchNav(btn.dataset.nav); });
     $("tabSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; renderTabView(); };
     const openArtistProfile = () => { const t = currentTrack(); activeArtistKey = (t && t.artist) || activeArtistKey || getArtistKeys()[0] || ""; renderArtistProfile(); $("artistView").classList.add("open"); };
@@ -911,7 +999,7 @@
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado de guardados"); };
     $("shareBtn").onclick = () => toast("Enlace copiado"); $("castBtn").onclick = () => toast("Buscando dispositivos");
     $("homeAccountBtn").onclick = () => openStudio("account"); $("homeStudioBtn").onclick = () => openStudio("track"); $("tabOpenStudioBtn").onclick = () => openStudio("track");
-    $("moreBtn").onclick = () => openStudio("track"); $("behindMenuBtn").onclick = () => openStudio("track"); $("queueQuickBtn").onclick = () => openStudio("queue");
+    $("moreBtn").onclick = () => openStudio("track"); $("behindMenuBtn").onclick = () => openStudio("track");
     $("focusCommentBtn").onclick = () => { $("behindView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); }; $("behindCommentBtn").onclick = () => { $("behindView").classList.remove("open"); setPlayerExpanded(true); $("commentInput").focus(); };
     $("toggleDescBtn").onclick = () => { const el = $("behindDesc"), clamped = el.classList.toggle("clamped"); $("toggleDescBtn").classList.toggle("expanded", !clamped); $("toggleDescLabel").textContent = clamped ? "Mostrar más" : "Mostrar menos"; };
     $("commentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("commentInput").value.trim(); if (!t || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("commentInput").value = ""; render(); saveState(); toast("Comentario añadido"); };
