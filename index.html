@@ -269,7 +269,7 @@
     .mini-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .mini-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .nav-bar { display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--muted); text-align: center; }
+    .nav-bar { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 4px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,0.08); font-size: 11px; color: var(--muted); text-align: center; }
     .nav-bar button { display: flex; flex-direction: column; align-items: center; gap: 4px; color: inherit; }
     .nav-bar .active { color: #fff; }
     .nav-bar .active svg { color: var(--accent); }
@@ -281,18 +281,26 @@
     .artist-preview-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
     .artist-preview-card img { width: 46px; height: 46px; border-radius: 999px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
 
-    /* Estado reciente minimalista (sin portal) */
+    /* Tarjeta compacta de estado reciente con foto y datos del álbum/pista (sin portal ni buzón) */
     .status-popover-card {
-      width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border);
+      width: 100%; max-width: 344px; background: var(--surface); border: 1px solid var(--border);
       border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
     }
     .status-popover-avatar {
       width: 84px; height: 84px; border-radius: 999px; object-fit: cover;
       border: 2px solid var(--accent); background: var(--surface-2);
     }
+    .status-release-box {
+      display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+    }
+    .status-release-cover {
+      width: 60px; height: 60px; border-radius: 8px; object-fit: cover;
+      background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0;
+    }
     .status-popover-text {
-      font-size: 14px; line-height: 1.45; color: #e4e4e7;
-      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; width: 100%;
+      font-size: 13px; line-height: 1.4; color: #e4e4e7;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; width: 100%;
     }
 
     .tabs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
@@ -588,7 +596,7 @@
     </div>
   </section>
 
-  <!-- Modal minimalista de estado reciente (sin portal) -->
+  <!-- Tarjeta compacta de estado reciente con portada y datos del álbum/pista -->
   <div class="modal-backdrop" id="activityModal">
     <div class="status-popover-card" id="activityModalCard"></div>
   </div>
@@ -607,7 +615,6 @@
       <button data-nav="artistas" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg><span>Artistas</span></button>
       <button data-nav="buscar" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Buscar</span></button>
       <button data-nav="biblioteca" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M17 5l3 15"/></svg><span>Biblioteca</span></button>
-      <button data-nav="artist" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M17 18H7a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 8.8 3.8 3.8 0 0 1 17 18z"/></svg><span>Artist</span></button>
     </nav>
   </div>
 
@@ -789,9 +796,9 @@
     }
 
     const ACTIVITY_LABELS = {
-      track: "ha posteado una pista",
-      album: "ha posteado un álbum",
-      repost: "ha hecho repost",
+      track: "publicó una pista",
+      album: "publicó un álbum",
+      repost: "hizo repost",
       comment: "comentó en",
       like: "dio me gusta"
     };
@@ -861,7 +868,7 @@
             id: `fb_tr_${i}`,
             artist: key,
             type: "track",
-            label: "ha posteado una pista",
+            label: "publicó una pista",
             title: tr.title || "Sin título",
             targetIndex: i,
             detail: "",
@@ -876,7 +883,7 @@
             id: `fb_al_${al.id || i}`,
             artist: key,
             type: "album",
-            label: "ha posteado un álbum",
+            label: "publicó un álbum",
             title: al.title || "Álbum",
             targetId: al.id,
             detail: "",
@@ -931,7 +938,7 @@
       $("activityModal").classList.remove("open");
     }
 
-    // Círculo + foto de perfil + estado reciente (sin portal)
+    // Círculo + foto de perfil + portada y datos del álbum/pista (sin portal ni buzón)
     function openActivityModal(artistKey, itemIdx = 0) {
       const resolvedKey = findArtistKeyByHandleOrName(artistKey) || artistKey;
       if (!resolvedKey) return;
@@ -942,9 +949,28 @@
       const card = $("activityModalCard");
       const handle = prof.handle || normalizeHandle(resolvedKey);
 
+      const al = (item && item.type === "album") ? albums.find((a) => a.id === item.targetId) : null;
+      const tr = (item && item.targetIndex >= 0 && tracks[item.targetIndex]) ? tracks[item.targetIndex] : null;
+      const releaseCover = (al && al.cover) || (tr && (tr.cover || tr.bg)) || "";
+      const releaseTitle = (al && al.title) || (tr && tr.title) || (item && item.title) || "";
+      const releaseDate = item ? formatActivityDate(item) : "";
+
       const statusText = item
-        ? `${escapeHtml(item.label)}${item.title ? ` · <strong style="color:var(--accent);">${escapeHtml(item.title)}</strong>` : ""} · ${escapeHtml(formatActivityDate(item))}`
+        ? `${escapeHtml(item.label)}${releaseTitle ? ` · <strong style="color:var(--accent);">${escapeHtml(releaseTitle)}</strong>` : ""}${releaseDate ? ` · ${escapeHtml(releaseDate)}` : ""}`
         : "Sin actividad reciente.";
+
+      const releaseBoxHtml = (al || tr)
+        ? `
+          <div class="status-release-box">
+            <img class="status-release-cover" src="${escapeHtml(releaseCover || fallbackImg)}" alt="" />
+            <div style="min-width:0;">
+              <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--accent);font-weight:700;">${al ? "Álbum" : "Pista"}</div>
+              <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(releaseTitle || "Sin título")}</div>
+              <div style="font-size:12px;color:var(--muted);">${escapeHtml(prof.name || resolvedKey)}${releaseDate ? ` · ${escapeHtml(releaseDate)}` : ""}</div>
+            </div>
+          </div>
+        `
+        : "";
 
       card.innerHTML = `
         <img class="status-popover-avatar" src="${escapeHtml(prof.avatar || fallbackImg)}" alt="" />
@@ -953,6 +979,7 @@
           <div class="archive-handle">@${escapeHtml(handle)}</div>
         </div>
         <div class="status-popover-text">${statusText}</div>
+        ${releaseBoxHtml}
         <div style="display:flex;gap:8px;width:100%;justify-content:center;">
           <button type="button" class="btn-primary" id="statusOpenProfileBtn">Ver perfil</button>
           <button type="button" class="btn-secondary" id="statusCloseBtn">Cerrar</button>
@@ -1283,13 +1310,13 @@
     function renderTabView() {
       const titleEl = $("tabViewTitle"), searchWrap = $("tabSearchWrap"), hubBar = $("hubTabsBar"), body = $("tabViewBody");
       body.innerHTML = "";
-      const isHub = activeNav === "artist";
+      const isHub = activeNav === "artistas";
       hubBar.style.display = isHub ? "grid" : "none";
-      searchWrap.style.display = (activeNav === "buscar" || activeNav === "artistas" || isHub) ? "block" : "none";
-      $("tabAddArtistBtn").style.display = (activeNav === "artistas" || (isHub && activeHubTab === "artists")) ? "inline-flex" : "none";
+      searchWrap.style.display = (activeNav === "buscar" || isHub) ? "block" : "none";
+      $("tabAddArtistBtn").style.display = (isHub && activeHubTab === "artists") ? "inline-flex" : "none";
 
       if (isHub) {
-        titleEl.textContent = "Artist";
+        titleEl.textContent = "Artistas";
         const q = searchQuery.trim().toLowerCase();
         if (activeHubTab === "artists") {
           $("tabSearchInput").placeholder = "Buscar artista por nombre, @handle o ubicación...";
@@ -1310,10 +1337,6 @@
           if (!fa.length) { body.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin álbumes aún.</div>'; }
           else { const grid = document.createElement("div"); grid.className = "hub-albums-grid"; renderAlbumCards(grid, fa); body.appendChild(grid); }
         }
-      } else if (activeNav === "artistas") {
-        titleEl.textContent = "Artistas";
-        $("tabSearchInput").placeholder = "Buscar artista por nombre, @handle o ubicación...";
-        renderArtistsDirectory(body, searchQuery);
       } else if (activeNav === "buscar") {
         titleEl.textContent = "Buscar";
         $("tabSearchInput").placeholder = "Buscar pista, artista, @handle, género, álbum o #tag...";
@@ -1488,7 +1511,7 @@
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((btn) => { btn.onclick = () => { const inp = $("commentInput"); inp.value = `${inp.value}${btn.dataset.emoji}`; inp.focus(); }; });
     document.querySelectorAll(".artist-tab-btn").forEach((btn) => { btn.onclick = () => setArtistTab(btn.dataset.atab); });
     document.querySelectorAll(".hub-tab-btn").forEach((btn) => { btn.onclick = () => setHubTab(btn.dataset.htab); });
-    $("homeOpenArtistsTabBtn").onclick = () => { activeHubTab = "artists"; switchNav("artist"); };
+    $("homeOpenArtistsTabBtn").onclick = () => { activeHubTab = "artists"; switchNav("artistas"); };
     $("tabAddArtistBtn").onclick = () => openNewArtistModal();
     $("shuffleBtn").onclick = () => { shuffleOn = !shuffleOn; renderPlayIcons(); saveState(); toast(shuffleOn ? "Aleatorio activado" : "Aleatorio desactivado"); };
     $("repeatBtn").onclick = () => { repeatMode = repeatMode === "none" ? "all" : (repeatMode === "all" ? "one" : "none"); renderPlayIcons(); saveState(); toast(repeatMode === "one" ? "Repetir pista" : (repeatMode === "all" ? "Repetir cola" : "Repetir desactivado")); };
