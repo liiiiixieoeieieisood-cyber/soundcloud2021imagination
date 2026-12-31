@@ -121,6 +121,14 @@
     .search-input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; outline: none; }
     .search-input:focus { border-color: var(--accent); }
 
+    .hub-tabs-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 4px; border-radius: 12px; margin-bottom: 14px;
+    }
+    .hub-tab-btn { padding: 8px 6px; border-radius: 9px; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .hub-tab-btn.active { background: var(--surface-2); color: #fff; }
+
     .behind-view, .artist-view, .album-view { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.22s ease; }
     .behind-view.open, .artist-view.open, .album-view.open { transform: translateX(0); }
     .artist-view { z-index: 35; }
@@ -216,6 +224,10 @@
     .artist-directory-avatar-ring.has-activity { background: conic-gradient(var(--accent), #ff9900, var(--accent)); }
     .artist-directory-avatar-ring img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 2px solid var(--bg); }
 
+    .hub-albums-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .hub-albums-grid .home-card { width: 100%; }
+    .hub-albums-grid .home-card-cover { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+
     .archive-location { font-size: 13px; color: #b8b8c2; margin-top: 3px; }
     .archive-handle { font-size: 12px; color: var(--accent); margin-top: 2px; font-style: normal; font-weight: 600; }
     .archive-stats { font-size: 13px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
@@ -269,23 +281,19 @@
     .artist-preview-card { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
     .artist-preview-card img { width: 46px; height: 46px; border-radius: 999px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
 
-    .activity-story-card {
-      width: 100%; max-width: 420px; background: #0c0c0e; border: 1px solid var(--border);
-      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+    /* Estado reciente minimalista (sin portal) */
+    .status-popover-card {
+      width: 100%; max-width: 340px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
     }
-    .activity-story-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; }
-    .activity-story-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .activity-story-user img { width: 38px; height: 38px; border-radius: 999px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
-    .activity-story-stage {
-      position: relative; margin: 6px 14px; border-radius: 12px; overflow: hidden;
-      aspect-ratio: 1 / 1; background: #141418; border: 1px solid var(--border);
+    .status-popover-avatar {
+      width: 84px; height: 84px; border-radius: 999px; object-fit: cover;
+      border: 2px solid var(--accent); background: var(--surface-2);
     }
-    .activity-story-stage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .activity-story-overlay {
-      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 14px; background: linear-gradient(180deg, transparent 48%, rgba(0,0,0,0.92) 100%);
+    .status-popover-text {
+      font-size: 14px; line-height: 1.45; color: #e4e4e7;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; width: 100%;
     }
-    .activity-story-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 14px; gap: 12px; }
 
     .tabs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
     .tab-btn { padding: 7px 4px; border-radius: 8px; font-size: 11px; font-weight: 600; color: var(--muted); }
@@ -354,6 +362,11 @@
       </div>
     </header>
     <div class="tab-scroll">
+      <div id="hubTabsBar" class="hub-tabs-bar" style="display:none;" role="tablist">
+        <button type="button" class="hub-tab-btn active" data-htab="artists">Artistas</button>
+        <button type="button" class="hub-tab-btn" data-htab="tracks">Pistas</button>
+        <button type="button" class="hub-tab-btn" data-htab="albums">Álbumes</button>
+      </div>
       <div id="tabSearchWrap" style="display:none;">
         <input id="tabSearchInput" class="search-input" type="search" placeholder="Buscar pista, artista, @handle, género, álbum o #tag..." />
       </div>
@@ -471,7 +484,7 @@
       </div>
       <div class="artist-profile-body">
         <div class="artist-identity-row">
-          <button type="button" class="artist-profile-ring" id="artistProfileRingBtn" title="Ver actividad del artista">
+          <button type="button" class="artist-profile-ring" id="artistProfileRingBtn" title="Ver último estado">
             <img id="artistProfileAvatar" class="artist-profile-avatar" alt="Avatar del artista" />
           </button>
           <div style="padding-bottom:6px;min-width:0;">
@@ -575,8 +588,9 @@
     </div>
   </section>
 
+  <!-- Modal minimalista de estado reciente (sin portal) -->
   <div class="modal-backdrop" id="activityModal">
-    <div class="modal-card" id="activityModalCard"></div>
+    <div class="status-popover-card" id="activityModalCard"></div>
   </div>
 
   <div class="dock-wrap">
@@ -593,7 +607,7 @@
       <button data-nav="artistas" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg><span>Artistas</span></button>
       <button data-nav="buscar" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg><span>Buscar</span></button>
       <button data-nav="biblioteca" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M17 5l3 15"/></svg><span>Biblioteca</span></button>
-      <button data-nav="upgrade" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M17 18H7a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 8.8 3.8 3.8 0 0 1 17 18z"/></svg><span>Upgrade</span></button>
+      <button data-nav="artist" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M17 18H7a4 4 0 0 1-.4-7.98A5.5 5.5 0 0 1 17.2 8.8 3.8 3.8 0 0 1 17 18z"/></svg><span>Artist</span></button>
     </nav>
   </div>
 
@@ -720,12 +734,11 @@
     const tracks = [];
     const albums = [];
     let artistActivity = [];
-    let activityAdvanceFn = null;
 
     let accounts = {};
     let activeAccountId = "default";
     let currentIdx = -1, activeArtistKey = "", activeAlbumId = "", editingProfileKey = "", editingAlbumId = "";
-    let activeArtistTab = "overview";
+    let activeArtistTab = "overview", activeHubTab = "artists";
     let isPlaying = false, isSaved = false, shuffleOn = false, repeatMode = "none";
     let zoomLevel = 1.3, currentTime = 0, activeNav = "inicio", isPlayerExpanded = false, searchQuery = "";
     let pendingTrackAudioFile = null, waveW = 0, waveH = 0, waveRefH = 0, isScrubbing = false;
@@ -910,135 +923,49 @@
         `;
       }).join("");
       container.querySelectorAll("[data-act-idx]").forEach((btn) => {
-        btn.onclick = () => renderActivityStoryModal(artistKey, Number(btn.dataset.actIdx || 0));
+        btn.onclick = () => openActivityModal(artistKey, Number(btn.dataset.actIdx || 0));
       });
     }
 
     function closeActivityModal() {
-      activityAdvanceFn = null;
       $("activityModal").classList.remove("open");
     }
 
-    function renderActivityStoryModal(artistKey, startIndex = 0) {
+    // Círculo + foto de perfil + estado reciente (sin portal)
+    function openActivityModal(artistKey, itemIdx = 0) {
       const resolvedKey = findArtistKeyByHandleOrName(artistKey) || artistKey;
+      if (!resolvedKey) return;
       const prof = ensureArtistProfile(resolvedKey);
       const list = getArtistActivityList(resolvedKey);
+      const item = list[itemIdx] || list[0];
       const modal = $("activityModal");
       const card = $("activityModalCard");
-      let idx = Math.max(0, Math.min(startIndex, Math.max(0, list.length - 1)));
+      const handle = prof.handle || normalizeHandle(resolvedKey);
 
-      const paint = () => {
-        const item = list[idx];
-        if (!item) {
-          card.className = "activity-story-card";
-          card.innerHTML = `<div class="activity-story-head"><strong>${escapeHtml(prof.name || resolvedKey)}</strong><button type="button" class="ghost-btn" id="closeActCardBtn">✕</button></div><p style="padding:0 14px 16px;color:var(--muted);font-size:13px;">Sin actividad registrada.</p>`;
-          card.querySelector("#closeActCardBtn").onclick = closeActivityModal;
-          return;
-        }
-        const tr = (item.targetIndex >= 0 && tracks[item.targetIndex]) ? tracks[item.targetIndex] : null;
-        const al = item.type === "album" ? albums.find((a) => a.id === item.targetId) : null;
-        const cover = (tr && (tr.cover || tr.bg)) || (al && al.cover) || prof.avatar || fallbackImg;
-        const actionText = item.type === "album" ? "ha posteado un álbum" : item.type === "repost" ? "ha hecho repost" : "ha posteado una pista";
-        const handleLabel = `@${prof.handle || normalizeHandle(resolvedKey)}`;
-        const statsLine = (!al && tr && (Number(tr.plays || 0) > 0 || Number(tr.duration || 0) > 0))
-          ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;">▶ ${fmtCount(tr.plays)} · ${fmtTime(tr.duration)}</div>`
-          : "";
+      const statusText = item
+        ? `${escapeHtml(item.label)}${item.title ? ` · <strong style="color:var(--accent);">${escapeHtml(item.title)}</strong>` : ""} · ${escapeHtml(formatActivityDate(item))}`
+        : "Sin actividad reciente.";
 
-        card.className = "activity-story-card";
-        card.innerHTML = `
-          <div class="activity-story-head">
-            <div class="activity-story-user">
-              <img src="${escapeHtml(prof.avatar || fallbackImg)}" alt="" />
-              <div style="min-width:0;">
-                <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(prof.name || resolvedKey)}</div>
-                <div style="font-size:12px;color:var(--muted);">${actionText} · ${escapeHtml(formatActivityDate(item))}</div>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-              <button type="button" class="ghost-btn" id="actPrevBtn" aria-label="Anterior">‹</button>
-              <button type="button" class="ghost-btn" id="actNextBtn" aria-label="Siguiente">›</button>
-              <button type="button" class="ghost-btn" id="closeActCardBtn" aria-label="Cerrar">✕</button>
-            </div>
-          </div>
-          <button type="button" class="activity-story-stage" id="actOpenTargetBtn">
-            <img src="${escapeHtml(cover)}" alt="" />
-            <div class="activity-story-overlay" style="text-align:left;">
-              <div style="font-size:16px;font-weight:700;">${escapeHtml(item.title || (tr && tr.title) || "Sin título")}</div>
-              <div style="font-size:13px;color:#d4d4d8;">${escapeHtml(prof.name || resolvedKey)} · <span class="mention-link" id="actHandleLink">${escapeHtml(handleLabel)}</span></div>
-              ${statsLine}
-            </div>
-          </button>
-          <div class="activity-story-foot">
-            <button type="button" class="bottom-bar-btn" id="actSaveBtn" aria-label="Guardar">＋</button>
-            <div style="display:flex;align-items:center;gap:18px;">
-              <button type="button" class="bottom-bar-btn ${tr && tr.liked ? "liked" : ""}" id="actLikeBtn">♥ <span>${fmtCount(tr ? tr.likes : 0)}</span></button>
-              <button type="button" class="bottom-bar-btn" id="actRepostBtn">↻ <span>${fmtCount(tr ? tr.reposts : 0)}</span></button>
-              <button type="button" class="bottom-bar-btn" id="actMoreBtn" aria-label="Más">⋮</button>
-            </div>
-          </div>
-        `;
-
-        card.querySelector("#closeActCardBtn").onclick = closeActivityModal;
-        card.querySelector("#actPrevBtn").onclick = () => { idx = (idx - 1 + list.length) % list.length; paint(); };
-        card.querySelector("#actNextBtn").onclick = () => { idx = (idx + 1) % list.length; paint(); };
-        card.querySelector("#actHandleLink").onclick = (e) => {
-          e.stopPropagation();
-          closeActivityModal();
-          openArtistByMention(handleLabel);
-        };
-        card.querySelector("#actOpenTargetBtn").onclick = () => {
-          closeActivityModal();
-          if (al) openAlbumView(al.id);
-          else if (item.targetIndex >= 0) {
-            selectTrack(item.targetIndex, true);
-            $("artistView").classList.remove("open");
-            $("behindView").classList.remove("open");
-            setPlayerExpanded(true);
-          }
-        };
-        card.querySelector("#actLikeBtn").onclick = () => {
-          if (!tr) return;
-          tr.liked = !tr.liked;
-          tr.likes = Math.max(0, (tr.likes || 0) + (tr.liked ? 1 : -1));
-          saveState(); render(); paint();
-        };
-        card.querySelector("#actRepostBtn").onclick = () => {
-          if (!tr) return;
-          tr.reposts = (tr.reposts || 0) + 1;
-          saveState(); render(); paint();
-        };
-        card.querySelector("#actSaveBtn").onclick = () => toast("Guardado en biblioteca");
-        card.querySelector("#actMoreBtn").onclick = () => { closeActivityModal(); openStudio("track"); };
+      card.innerHTML = `
+        <img class="status-popover-avatar" src="${escapeHtml(prof.avatar || fallbackImg)}" alt="" />
+        <div>
+          <div style="font-size:16px;font-weight:700;display:inline-flex;align-items:center;">${escapeHtml(prof.name || resolvedKey)}${verifiedBadgeHtml(prof.verified)}</div>
+          <div class="archive-handle">@${escapeHtml(handle)}</div>
+        </div>
+        <div class="status-popover-text">${statusText}</div>
+        <div style="display:flex;gap:8px;width:100%;justify-content:center;">
+          <button type="button" class="btn-primary" id="statusOpenProfileBtn">Ver perfil</button>
+          <button type="button" class="btn-secondary" id="statusCloseBtn">Cerrar</button>
+        </div>
+      `;
+      card.querySelector("#statusCloseBtn").onclick = closeActivityModal;
+      card.querySelector("#statusOpenProfileBtn").onclick = () => {
+        closeActivityModal();
+        activeArtistKey = resolvedKey;
+        renderArtistProfile();
+        $("artistView").classList.add("open");
       };
-
-      activityAdvanceFn = () => {
-        if (idx + 1 < list.length) {
-          idx += 1;
-          const nextItem = list[idx];
-          if (nextItem && typeof nextItem.targetIndex === "number" && nextItem.targetIndex >= 0) {
-            selectTrack(nextItem.targetIndex, true);
-          }
-          paint();
-        } else {
-          closeActivityModal();
-        }
-      };
-
-      paint();
       modal.classList.add("open");
-    }
-
-    function syncActivityModalWithTrackEnd() {
-      const modal = $("activityModal");
-      if (!modal || !modal.classList.contains("open")) return;
-      if (typeof activityAdvanceFn === "function") activityAdvanceFn();
-      else closeActivityModal();
-    }
-
-    function openActivityModal(artistKey) {
-      const key = artistKey || activeArtistKey || (currentTrack() && currentTrack().artist) || "";
-      if (!key) return;
-      renderActivityStoryModal(key, 0);
     }
 
     function loadAccountsRegistry() {
@@ -1297,7 +1224,7 @@
         const tile = document.createElement("div");
         tile.className = "home-artist-tile";
         tile.innerHTML = `
-          <button type="button" class="avatar-ring-btn ${hasArtistActivity(key) ? "has-activity" : ""}" title="Ver actividad">
+          <button type="button" class="avatar-ring-btn ${hasArtistActivity(key) ? "has-activity" : ""}" title="Ver último estado">
             <img class="home-artist-avatar" src="${escapeHtml(p.avatar || fallbackImg)}" alt="" />
           </button>
           <button type="button" class="home-artist-label">${escapeHtml(p.name || key)}</button>
@@ -1347,12 +1274,43 @@
       });
     }
 
+    function setHubTab(tabName) {
+      activeHubTab = tabName;
+      document.querySelectorAll(".hub-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.htab === tabName));
+      renderTabView();
+    }
+
     function renderTabView() {
-      const titleEl = $("tabViewTitle"), searchWrap = $("tabSearchWrap"), body = $("tabViewBody");
+      const titleEl = $("tabViewTitle"), searchWrap = $("tabSearchWrap"), hubBar = $("hubTabsBar"), body = $("tabViewBody");
       body.innerHTML = "";
-      searchWrap.style.display = (activeNav === "buscar" || activeNav === "artistas") ? "block" : "none";
-      $("tabAddArtistBtn").style.display = activeNav === "artistas" ? "inline-flex" : "none";
-      if (activeNav === "artistas") {
+      const isHub = activeNav === "artist";
+      hubBar.style.display = isHub ? "grid" : "none";
+      searchWrap.style.display = (activeNav === "buscar" || activeNav === "artistas" || isHub) ? "block" : "none";
+      $("tabAddArtistBtn").style.display = (activeNav === "artistas" || (isHub && activeHubTab === "artists")) ? "inline-flex" : "none";
+
+      if (isHub) {
+        titleEl.textContent = "Artist";
+        const q = searchQuery.trim().toLowerCase();
+        if (activeHubTab === "artists") {
+          $("tabSearchInput").placeholder = "Buscar artista por nombre, @handle o ubicación...";
+          renderArtistsDirectory(body, searchQuery);
+        } else if (activeHubTab === "tracks") {
+          $("tabSearchInput").placeholder = "Buscar pista, artista o género...";
+          const ft = tracks.filter((tr) => {
+            const prof = ensureArtistProfile(tr.artist);
+            return `${tr.title || ""} ${tr.artist || ""} ${prof.name || ""} ${prof.handle || ""} ${tr.genre || ""}`.toLowerCase().includes(q);
+          });
+          const box = document.createElement("div"); renderTrackRows(box, ft); body.appendChild(box);
+        } else {
+          $("tabSearchInput").placeholder = "Buscar álbum, EP o artista...";
+          const fa = albums.filter((al) => {
+            const prof = ensureArtistProfile(al.artist);
+            return `${al.title || ""} ${al.artist || ""} ${prof.name || ""} ${prof.handle || ""} ${al.year || ""}`.toLowerCase().includes(q);
+          });
+          if (!fa.length) { body.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin álbumes aún.</div>'; }
+          else { const grid = document.createElement("div"); grid.className = "hub-albums-grid"; renderAlbumCards(grid, fa); body.appendChild(grid); }
+        }
+      } else if (activeNav === "artistas") {
         titleEl.textContent = "Artistas";
         $("tabSearchInput").placeholder = "Buscar artista por nombre, @handle o ubicación...";
         renderArtistsDirectory(body, searchQuery);
@@ -1377,10 +1335,6 @@
         if (albums.length) renderAlbumCards($("libAlbumsStrip"), albums); renderTrackRows($("libLikedList"), liked);
         following.forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.className = "artist-chip active"; b.textContent = artistProfiles[k].name || k; b.onclick = () => { activeArtistKey = k; renderArtistProfile(); $("artistView").classList.add("open"); }; $("libFollowingList").appendChild(b); });
         $("libAlbumsBtn").onclick = () => openStudio("albums"); $("libAccountBtn").onclick = () => openStudio("account"); $("libExportBtn").onclick = () => $("exportJsonBtn").click();
-      } else if (activeNav === "upgrade") {
-        titleEl.textContent = "Upgrade";
-        body.innerHTML = '<div class="empty-state-box"><div style="font-size:16px;font-weight:700;color:var(--accent);">Dark Archive Pro (Local)</div><p style="font-size:13px;color:#d4d4d8;">Sin servidor: cuentas locales, localStorage, IndexedDB y copias JSON.</p><div style="display:flex;gap:8px;"><button type="button" class="btn-primary" id="upgAccountBtn">Cuenta local</button><button type="button" class="btn-secondary" id="upgExportBtn">Exportar JSON</button></div></div>';
-        $("upgAccountBtn").onclick = () => openStudio("account"); $("upgExportBtn").onclick = () => $("exportJsonBtn").click();
       }
     }
 
@@ -1533,7 +1487,8 @@
 
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((btn) => { btn.onclick = () => { const inp = $("commentInput"); inp.value = `${inp.value}${btn.dataset.emoji}`; inp.focus(); }; });
     document.querySelectorAll(".artist-tab-btn").forEach((btn) => { btn.onclick = () => setArtistTab(btn.dataset.atab); });
-    $("homeOpenArtistsTabBtn").onclick = () => switchNav("artistas");
+    document.querySelectorAll(".hub-tab-btn").forEach((btn) => { btn.onclick = () => setHubTab(btn.dataset.htab); });
+    $("homeOpenArtistsTabBtn").onclick = () => { activeHubTab = "artists"; switchNav("artist"); };
     $("tabAddArtistBtn").onclick = () => openNewArtistModal();
     $("shuffleBtn").onclick = () => { shuffleOn = !shuffleOn; renderPlayIcons(); saveState(); toast(shuffleOn ? "Aleatorio activado" : "Aleatorio desactivado"); };
     $("repeatBtn").onclick = () => { repeatMode = repeatMode === "none" ? "all" : (repeatMode === "all" ? "one" : "none"); renderPlayIcons(); saveState(); toast(repeatMode === "one" ? "Repetir pista" : (repeatMode === "all" ? "Repetir cola" : "Repetir desactivado")); };
@@ -1590,10 +1545,10 @@
     audioEl.ontimeupdate = () => { if (!isScrubbing) { currentTime = audioEl.currentTime; drawWave(); } };
     audioEl.onloadedmetadata = () => { const t = currentTrack(); if (t && isFinite(audioEl.duration)) { t.duration = audioEl.duration; render(); saveState(); } };
     audioEl.onended = () => {
-      if (!tracks.length) { syncActivityModalWithTrackEnd(); return; }
+      if (!tracks.length) return;
       if (repeatMode === "one") { audioEl.currentTime = 0; audioEl.play().catch(() => {}); }
-      else if (repeatMode === "all" || shuffleOn || currentIdx < tracks.length - 1) { selectNextTrack(true); syncActivityModalWithTrackEnd(); }
-      else { isPlaying = false; renderPlayIcons(); syncActivityModalWithTrackEnd(); }
+      else if (repeatMode === "all" || shuffleOn || currentIdx < tracks.length - 1) selectNextTrack(true);
+      else { isPlaying = false; renderPlayIcons(); }
     };
     const dropZone = $("dropZone"); dropZone.ondragover = (e) => e.preventDefault(); dropZone.ondrop = (e) => { e.preventDefault(); addAudioFiles(e.dataTransfer.files); };
 
