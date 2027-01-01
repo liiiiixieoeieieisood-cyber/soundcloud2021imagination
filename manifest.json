@@ -2,7 +2,7 @@
   "name": "SoundCloud 2021",
   "short_name": "SC 2021",
   "description": "Archivo oscuro estilo SoundCloud 2021 con reproductor y perfiles.",
-  "start_url": "./",
+  "start_url": "./mobile/",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
