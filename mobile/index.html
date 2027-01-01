@@ -193,8 +193,7 @@
     }
     .player-view.open #queueQuickBtn { display: none; }
     .player-view.open #shareBtn { order: 3; }
-    .player-view.open #repostPhotoBtn { display: inline-flex; order: 4; }
-    .player-view.open #moreBtn { order: 5; }
+    .player-view.open #moreBtn { order: 4; }
     .player-view.open .bottom-bar-btn .bar-num { text-decoration: underline; text-underline-offset: 3px; }
     .dock-wrap.player-expanded .nav-bar { display: none; }
 
@@ -250,7 +249,6 @@
     .bottom-bar-btn.liked,
     .bottom-bar-btn.liked svg { color: var(--accent); fill: var(--accent); font-weight: 600; }
     .bottom-bar-btn.liked .bar-num { text-decoration: underline; text-underline-offset: 3px; }
-    #repostPhotoBtn { display: none; }
 
     .tab-view { position: fixed; inset: 0; z-index: 15; background: var(--bg); display: none; flex-direction: column; overflow: hidden; }
     .tab-view.open { display: flex; }
@@ -723,7 +721,6 @@
         <button class="bottom-bar-btn" id="likeBtn" type="button"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="bar-num" id="likeCount">0</span></button>
         <button class="bottom-bar-btn" id="focusCommentBtn" type="button"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="bar-num" id="commentCount">0</span></button>
         <button class="bottom-bar-btn" id="shareBtn" type="button"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
-        <button class="bottom-bar-btn" id="repostPhotoBtn" type="button" aria-label="Repost"><svg class="icon-svg" style="width:22px;height:22px;" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
         <button class="bottom-bar-btn" id="queueQuickBtn" type="button" aria-label="A continuación"><svg class="icon-svg" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M16 15l5 3-5 3v-6z"/></svg></button>
         <button class="bottom-bar-btn" id="moreBtn" type="button"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg></button>
       </div>
@@ -752,7 +749,6 @@
           <button class="metric-btn" id="behindLikeBtn" type="button"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="behindLikeCount">0</span></button>
           <button class="metric-btn" id="behindCommentBtn" type="button"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="behindCommentCount">0</span></button>
           <button class="metric-btn" id="saveBtn" type="button" aria-label="Compartir"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
-          <button class="metric-btn" id="repostBtn" type="button"><svg class="icon-svg" style="width:22px;height:22px;" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span id="repostCount">0</span></button>
           <button class="metric-btn" id="behindMenuBtn" type="button" title="Más opciones" aria-label="Más opciones"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
         </div>
         <button class="play-circle-white" id="behindPlayBtn" type="button"><svg id="behindPlayIcon" class="icon-svg-fill" style="width:20px;height:20px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
@@ -801,10 +797,6 @@
       <button type="button" class="track-sheet-item" id="sheetCommentsBtn">
         <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
         <span>Ver comentarios</span>
-      </button>
-      <button type="button" class="track-sheet-item" id="sheetRepostBtn">
-        <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-        <span>Repostear en SoundCloud</span>
       </button>
       <div class="track-sheet-divider"></div>
       <button type="button" class="track-sheet-item" id="sheetAboutBtn">
@@ -1014,10 +1006,6 @@
           <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
           <span id="storyLikeCount">0</span>
         </button>
-        <button type="button" class="story-metric" id="storyRepostBtn" aria-label="Repost">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-          <span id="storyRepostCount">0</span>
-        </button>
         <button type="button" class="story-icon-btn" id="storyMoreBtn" title="Más opciones" aria-label="Más opciones">
           <svg class="icon-svg-fill" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
         </button>
@@ -1093,8 +1081,7 @@
         </div>
         <datalist id="artistSuggestions"></datalist>
         <div class="grid-2"><div><label>Genero</label><input name="genre" placeholder="Ej. Lo-fi, Necrotrap" /></div><div><label>Fecha (ej. 15 abr 2021)</label><input name="releaseDate" placeholder="15 abr 2021" /></div></div>
-        <div class="grid-2"><div><label>Likes</label><input type="number" name="likes" min="0" /></div><div><label>Reposts</label><input type="number" name="reposts" min="0" /></div></div>
-        <div><label>Reproducciones</label><input type="number" name="plays" min="0" /></div>
+        <div class="grid-2"><div><label>Likes</label><input type="number" name="likes" min="0" /></div><div><label>Reproducciones</label><input type="number" name="plays" min="0" /></div></div>
         <label class="check-row"><input type="checkbox" name="spotlight" /> Fijar en Spotlight del artista</label>
         <label>Descripcion (usa @handle para mencionar)</label><textarea name="description" rows="4"></textarea>
         <label>Cover (URL o archivo)</label><input name="coverUrl" placeholder="https://..." /><input type="file" id="coverFile" accept="image/*" />
@@ -1289,22 +1276,8 @@
       return getArtistKeys().find((k) => normalizeHandle(k) === target) || "";
     }
 
-    function canArtistRepostTrack(ownerKey, track) {
-      const resolvedOwner = findArtistKeyByHandleOrName(ownerKey);
-      if (!resolvedOwner || !track) return false;
-      const trackArtistKey = findArtistKeyByHandleOrName(track.artist);
-      return !(trackArtistKey && trackArtistKey === resolvedOwner);
-    }
-
-    function pruneSelfReposts() {
-      artistActivity = artistActivity.filter((act) => {
-        if (!act || act.type !== "repost") return true;
-        const ownerKey = findArtistKeyByHandleOrName(act.artist);
-        if (!ownerKey) return false;
-        const tr = (typeof act.targetIndex === "number" && act.targetIndex >= 0) ? tracks[act.targetIndex] : null;
-        if (!tr) return false;
-        return canArtistRepostTrack(ownerKey, tr);
-      });
+    function pruneRepostActivity() {
+      artistActivity = artistActivity.filter((act) => act && act.type !== "repost" && act.type !== "comment" && act.type !== "like");
     }
 
     function resolveArtistAccountKey(rawArtist, allowCreate = false) {
@@ -1387,8 +1360,7 @@
 
     const ACTIVITY_LABELS = {
       track: "ha posteado una pista",
-      album: "ha posteado un álbum",
-      repost: "hizo repost"
+      album: "ha posteado un álbum"
     };
 
     function parsePublishedTimestamp(raw) {
@@ -1423,13 +1395,9 @@
     }
 
     function recordActivity(artist, type, payload = {}) {
-      if (type === "comment" || type === "like") return;
+      if (type !== "track" && type !== "album") return;
       const resolvedKey = findArtistKeyByHandleOrName(artist);
       if (!resolvedKey) return;
-      if (type === "repost") {
-        const tr = (typeof payload.targetIndex === "number" && payload.targetIndex >= 0) ? tracks[payload.targetIndex] : null;
-        if (!canArtistRepostTrack(resolvedKey, tr)) return;
-      }
       const rawAt = payload.at;
       const dateLabel = (typeof rawAt === "string" && rawAt.trim() && !/^\d+$/.test(rawAt.trim())) ? rawAt.trim() : "";
       const ts = parsePublishedTimestamp(rawAt);
@@ -1447,15 +1415,14 @@
       const key = findArtistKeyByHandleOrName(artistKey);
       if (!key) return [];
       return artistActivity.filter((a) => {
-        if (!a || a.type === "comment" || a.type === "like") return false;
+        if (!a || (a.type !== "track" && a.type !== "album")) return false;
         const ownerKey = findArtistKeyByHandleOrName(a.artist);
         if (ownerKey !== key) return false;
-        if (a.type === "track" || a.type === "repost") {
+        if (a.type === "track") {
           if (typeof a.targetIndex === "number" && a.targetIndex >= 0) {
             const tr = tracks[a.targetIndex];
             if (!tr) return false;
-            if (a.type === "repost" && !canArtistRepostTrack(key, tr)) return false;
-            return findArtistKeyByHandleOrName(tr.artist) === key || a.type === "repost";
+            return findArtistKeyByHandleOrName(tr.artist) === key;
           }
         }
         if (a.type === "album" && a.targetId) {
@@ -1497,8 +1464,7 @@
       activeStoryArtistKey = resolvedKey; activeStoryTrackIdx = trIdx; activeStoryAlbumId = al ? al.id : "";
       const cover = (al && al.cover) || (tr && (tr.cover || tr.bg)) || prof.avatar || fallbackImg;
       const title = (al && al.title) || (tr && tr.title) || (item && item.title) || prof.name || resolvedKey;
-      const isSelfRepost = item && item.type === "repost" && tr && !canArtistRepostTrack(resolvedKey, tr);
-      const actionText = isSelfRepost ? ACTIVITY_LABELS.track : ((item && item.label) || ACTIVITY_LABELS.track);
+      const actionText = (item && item.label) || ACTIVITY_LABELS.track;
       const timeText = item ? formatActivityDate(item) : "";
 
       $("storyAvatar").src = prof.avatar || fallbackImg;
@@ -1515,14 +1481,13 @@
       $("storyArtistMeta").textContent = prof.name || resolvedKey;
       $("storyStats").textContent = tr ? `▶ ${fmtCount(tr.plays)} · ${fmtTime(tr.duration)}${tr.releaseDate ? ` · ${tr.releaseDate}` : ""}` : (al ? `${(al.trackIndices || []).length} pistas${al.year ? ` · ${al.year}` : ""}` : "");
 
-      const likeBtn = $("storyLikeBtn"), repostBtn = $("storyRepostBtn");
+      const likeBtn = $("storyLikeBtn");
       if (tr && !al) {
         likeBtn.classList.toggle("active", Boolean(tr.liked));
         $("storyLikeCount").textContent = fmtCount(tr.likes);
-        $("storyRepostCount").textContent = fmtCount(tr.reposts);
-        likeBtn.style.visibility = "visible"; repostBtn.style.visibility = "visible"; $("storySaveBtn").style.visibility = "visible";
+        likeBtn.style.visibility = "visible"; $("storySaveBtn").style.visibility = "visible";
       } else {
-        likeBtn.style.visibility = "hidden"; repostBtn.style.visibility = "hidden"; $("storySaveBtn").style.visibility = "hidden";
+        likeBtn.style.visibility = "hidden"; $("storySaveBtn").style.visibility = "hidden";
       }
       $("activityModal").classList.add("open");
     }
@@ -1604,8 +1569,8 @@
         tracks.push({ ...tr, artist: canonicalArtist, comments: normalizeCommentsArray(tr && tr.comments), reactions: (tr && tr.reactions) || { "🔥": 0, "👏": 0, "🥺": 0 }, createdAt: tr && tr.createdAt ? tr.createdAt : Date.now(), audioId: (tr && tr.audioId) || createAudioId(String(i)), audioUrl: (tr && /^https?:\/\//i.test(tr.audioUrl || "")) ? tr.audioUrl : "" });
       });
       if (Array.isArray(data.albums)) data.albums.forEach((al, i) => { if (al) albums.push({ id: al.id || `alb_${Date.now()}_${i}`, title: al.title || "Álbum sin título", artist: al.artist ? (findArtistKeyByHandleOrName(al.artist) || al.artist) : "", year: al.year || "2021", createdAt: al.createdAt || Date.now(), cover: al.cover || "", bio: al.bio || "", trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices.filter((n) => typeof n === "number") : [] }); });
-      if (Array.isArray(data.artistActivity)) artistActivity = data.artistActivity.filter((a) => a && a.type !== "comment" && a.type !== "like").slice(0, 250);
-      pruneSelfReposts();
+      if (Array.isArray(data.artistActivity)) artistActivity = data.artistActivity.slice(0, 250);
+      pruneRepostActivity();
       if (typeof data.zoomLevel === "number") zoomLevel = data.zoomLevel;
       shuffleOn = Boolean(data.shuffleOn);
       repeatMode = ["none", "all", "one"].includes(data.repeatMode) ? data.repeatMode : "none";
@@ -1618,7 +1583,10 @@
       let raw = localStorage.getItem(storageKeyForAccount(activeAccountId));
       if (!raw && activeAccountId === "default") raw = localStorage.getItem(LEGACY_STORAGE_KEY);
       if (!raw) { applyArchiveData({}); return; }
-      try { applyArchiveData(JSON.parse(raw)); } catch (_) {}
+      try {
+        applyArchiveData(JSON.parse(raw));
+        saveState();
+      } catch (_) {}
     }
 
     const currentTrack = () => currentIdx >= 0 && currentIdx < tracks.length ? tracks[currentIdx] : null;
@@ -1994,7 +1962,7 @@
       const genrePart = t && t.genre ? ` · ${t.genre}` : "";
       $("behindStatsText").textContent = t ? `${fmtCount(t.plays)} · ${fmtTime(t.duration)} · ${t.releaseDate || "2021"}${genrePart}` : "0 · 0:00 · 2021";
       $("behindLikeCount").textContent = t ? fmtCount(t.likes) : "0"; $("behindLikeBtn").classList.toggle("liked", Boolean(t && t.liked));
-      $("repostCount").textContent = t ? fmtCount(t.reposts) : "0"; $("behindCommentCount").textContent = t ? fmtCount((t.comments || []).length) : "0";
+      $("behindCommentCount").textContent = t ? fmtCount((t.comments || []).length) : "0";
       const rawDesc = (t && t.description) || "";
       renderDescriptionWithMentions($("behindDesc"), rawDesc); syncDescriptionClampState(rawDesc);
 
@@ -2057,7 +2025,6 @@
     $("photoCollapseBtn").onclick = () => setPlayerExpanded(false);
     $("photoFollowBtn").onclick = () => toggleFollowActiveArtist();
     $("photoHudArtist").onclick = () => openCurrentTrackArtist();
-    $("repostPhotoBtn").onclick = () => { const t = currentTrack(); if (t) { t.reposts += 1; const ownerKey = findArtistKeyByHandleOrName(t.artist); if (ownerKey && canArtistRepostTrack(ownerKey, t)) recordActivity(ownerKey, "repost", { title: t.title || "Sin título", targetIndex: currentIdx, at: Date.now() }); render(); saveState(); toast("Repost hecho"); } };
     $("prevTrackBtn").onclick = () => { if (tracks.length) selectTrack(currentIdx - 1, isPlaying); }; $("nextTrackBtn").onclick = () => { if (tracks.length) selectNextTrack(isPlaying); };
     $("openBehindBtn").onclick = () => { $("behindView").classList.add("open"); const t = currentTrack(); syncDescriptionClampState((t && t.description) || ""); }; $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
     $("behindCover").onclick = () => { const t = currentTrack(); $("coverLightboxImg").src = (t && (t.cover || t.bg)) || fallbackImg; $("coverLightbox").classList.add("open"); };
@@ -2088,16 +2055,6 @@
     };
     $("sheetArtistBtn").onclick = () => { closeTrackActionSheet(); openCurrentTrackArtist(); };
     $("sheetCommentsBtn").onclick = () => { closeTrackActionSheet(); openCommentsSheet(); };
-    $("sheetRepostBtn").onclick = () => {
-      closeTrackActionSheet();
-      const t = currentTrack();
-      if (t) {
-        t.reposts += 1;
-        const ownerKey = findArtistKeyByHandleOrName(t.artist);
-        if (ownerKey && canArtistRepostTrack(ownerKey, t)) recordActivity(ownerKey, "repost", { title: t.title || "Sin título", targetIndex: currentIdx, at: Date.now() });
-        render(); saveState(); toast("Repostear en SoundCloud hecho");
-      }
-    };
     $("sheetAboutBtn").onclick = () => {
       closeTrackActionSheet();
       $("behindView").classList.add("open");
@@ -2112,7 +2069,6 @@
     $("storyFollowBtn").onclick = () => { const k = activeStoryArtistKey; if (!k || !artistProfiles[k]) return; const p = artistProfiles[k]; p.following = !p.following; p.followers = Math.max(0, (p.followers || 0) + (p.following ? 1 : -1)); render(); saveState(); openActivityModal(k); toast(p.following ? `Following ${p.name}` : `Dejaste de seguir a ${p.name}`); };
     $("storySaveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado en biblioteca" : "Quitado de guardados"); };
     $("storyLikeBtn").onclick = () => { const tr = tracks[activeStoryTrackIdx]; if (!tr) return; tr.liked = !tr.liked; tr.likes = Math.max(0, (tr.likes || 0) + (tr.liked ? 1 : -1)); render(); saveState(); openActivityModal(activeStoryArtistKey); };
-    $("storyRepostBtn").onclick = () => { const tr = tracks[activeStoryTrackIdx]; if (!tr) return; tr.reposts = (tr.reposts || 0) + 1; const ownerKey = findArtistKeyByHandleOrName(tr.artist); if (ownerKey && canArtistRepostTrack(ownerKey, tr)) recordActivity(ownerKey, "repost", { title: tr.title || "Sin título", targetIndex: activeStoryTrackIdx, at: Date.now() }); render(); saveState(); openActivityModal(activeStoryArtistKey); toast("Repost hecho"); };
     $("storyMoreBtn").onclick = () => { const artistKey = activeStoryArtistKey; closeActivityModal(); if (artistKey) openArtistProfileFor(artistKey); };
 
     $("backFromAlbumBtn").onclick = () => $("albumView").classList.remove("open"); $("albumEditBtn").onclick = () => openStudio("albums");
@@ -2173,7 +2129,6 @@
     };
     const toggleLike = () => { const t = currentTrack(); if (!t) return; t.liked = !t.liked; t.likes = Math.max(0, t.likes + (t.liked ? 1 : -1)); render(); saveState(); };
     $("likeBtn").onclick = toggleLike; $("behindLikeBtn").onclick = toggleLike; $("miniLikeBtn").onclick = toggleLike;
-    $("repostBtn").onclick = () => { const t = currentTrack(); if (t) { t.reposts += 1; const ownerKey = findArtistKeyByHandleOrName(t.artist); if (ownerKey && canArtistRepostTrack(ownerKey, t)) recordActivity(ownerKey, "repost", { title: t.title || "Sin título", targetIndex: currentIdx, at: Date.now() }); render(); saveState(); } };
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado de guardados"); };
     $("shareBtn").onclick = () => toast("Enlace copiado"); $("castBtn").onclick = () => toast("Buscando dispositivos");
     $("homeAccountBtn").onclick = () => openStudio("account"); $("homeStudioBtn").onclick = () => openStudio("track"); $("tabOpenStudioBtn").onclick = () => openStudio("track");
@@ -2259,7 +2214,7 @@
       populateArtistAccountSelects(matchedTrackArtist || defaultArtistKey);
       const tProf = matchedTrackArtist ? artistProfiles[matchedTrackArtist] : null;
       f.title.value = (t && t.title) || ""; f.artist.value = (tProf && tProf.handle) ? `@${tProf.handle}` : ((t && t.artist) || ""); f.genre.value = (t && t.genre) || ""; f.releaseDate.value = (t && t.releaseDate) || "2021";
-      f.likes.value = (t && t.likes) || 0; f.reposts.value = (t && t.reposts) || 0; f.plays.value = (t && t.plays) || 0; f.spotlight.checked = Boolean(t && t.spotlight);
+      f.likes.value = (t && t.likes) || 0; f.plays.value = (t && t.plays) || 0; f.spotlight.checked = Boolean(t && t.spotlight);
       f.description.value = (t && t.description) || ""; f.coverUrl.value = (t && t.cover) || ""; f.bgUrl.value = (t && t.bg) || "";
       f.audioUrl.value = (t && /^https?:\/\//i.test(t.audioUrl || "")) ? t.audioUrl : ""; f.tagsText.value = (t && t.tags ? t.tags : []).join(", ");
       $("trackAudioStatus").textContent = t && t.audioUrl ? "Audio guardado en este track" : "Sin audio guardado aún";
@@ -2297,7 +2252,7 @@
         t.artist = resolvedArtistKey || prevArtistKey || "";
         t.genre = f.genre.value.trim(); t.releaseDate = f.releaseDate.value.trim() || "2021";
         if (!t.createdAt) t.createdAt = Date.now();
-        t.likes = Math.max(0, Number(f.likes.value || 0)); t.reposts = Math.max(0, Number(f.reposts.value || 0)); t.plays = Math.max(0, Number(f.plays.value || 0));
+        t.likes = Math.max(0, Number(f.likes.value || 0)); t.plays = Math.max(0, Number(f.plays.value || 0));
         t.spotlight = Boolean(f.spotlight.checked); t.description = f.description.value; t.cover = f.coverUrl.value.trim(); t.bg = f.bgUrl.value.trim();
         t.tags = f.tagsText.value.split(",").map(cleanTag).filter(Boolean);
         if (!t.audioId) t.audioId = createAudioId(String(currentIdx));
@@ -2310,7 +2265,7 @@
           if (existingAct) { existingAct.artist = t.artist; existingAct.title = t.title || "Sin título"; existingAct.dateLabel = t.releaseDate; existingAct.at = parsePublishedTimestamp(t.releaseDate || t.createdAt); }
           else if (wasNewTrack || pendingTrackAudioFile || prevArtistKey !== t.artist) { recordActivity(t.artist, "track", { title: t.title || "Sin título", targetIndex: trackIdx, detail: "", at: t.releaseDate || t.createdAt }); }
         }
-        pruneSelfReposts();
+        pruneRepostActivity();
       }
       const editedName = f.profileName.value.trim(), editedHandle = ensureUniqueHandle(f.profileHandle.value || editedName || editingProfileKey, editingProfileKey), secRaw = normalizeHandle(f.profileSecondaryHandle.value || ""), editedSecondaryHandle = (secRaw && secRaw !== editedHandle) ? secRaw : "", editedTier = ["none", "supporter", "pro"].includes(f.profileTier.value) ? f.profileTier.value : "none";
       if (editingProfileKey && artistProfiles[editingProfileKey]) {
