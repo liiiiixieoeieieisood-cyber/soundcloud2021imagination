@@ -822,7 +822,7 @@
         <label>Descripcion (usa @handle para mencionar)</label><textarea name="description" rows="4"></textarea>
         <label>Cover (URL o archivo)</label><input name="coverUrl" placeholder="https://..." /><input type="file" id="coverFile" accept="image/*" />
         <label>Fondo principal (URL o archivo)</label><input name="bgUrl" placeholder="https://..." /><input type="file" id="bgFile" accept="image/*,video/*" />
-        <label>Audio de esta pista (URL directa o archivo)</label><input name="audioUrl" placeholder="https://.../pista.mp3" /><input type="file" id="trackAudioFile" accept=".mp3,.wav,.ogg,audio/*" />
+        <label>Audio de esta pista (URL directa o archivo)</label><input name="audioUrl" placeholder="https://.../pista.mp3" /><input type="file" id="trackAudioFile" accept=".mp3,.m4a,.wav,.ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/*" />
         <div id="trackAudioStatus" style="font-size:12px;color:var(--muted);"></div>
         <label>Tags (separados por coma)</label><input name="tagsText" />
       </div>
@@ -859,7 +859,7 @@
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <label class="btn-secondary" for="studioAudioFiles" style="cursor:pointer;">Subir varias canciones</label>
-          <input id="studioAudioFiles" type="file" accept=".mp3,.wav,.ogg,audio/*" multiple hidden />
+          <input id="studioAudioFiles" type="file" accept=".mp3,.m4a,.wav,.ogg,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/*" multiple hidden />
           <button class="btn-secondary" type="button" id="studioAddEmptyBtn">+ Pista vacia</button>
           <button class="btn-secondary" type="button" id="cleanCacheBtn">Limpiar caché</button>
           <button class="btn-secondary" type="button" id="exportJsonBtn">Exportar JSON</button>
@@ -957,6 +957,13 @@
     const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='700'%3E%3Crect width='400' height='700' fill='%23121216'/%3E%3C/svg%3E";
     const createAudioId = (seed = "") => `tr_${Date.now()}_${seed}_${Math.random().toString(36).slice(2, 7)}`;
     const storageKeyForAccount = (id) => `sc_2021_archive_state_${id || "default"}`;
+
+    function isSupportedAudioFile(file) {
+      if (!file) return false;
+      const mime = String(file.type || "").toLowerCase();
+      const name = String(file.name || "").toLowerCase();
+      return mime.startsWith("audio/") || /\.(mp3|m4a|aac|wav|ogg|opus|flac)$/i.test(name);
+    }
 
     function normalizeHandle(v) {
       return String(v || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
@@ -1610,7 +1617,7 @@
     function selectNextTrack(autoPlay = true) { if (!tracks.length) return; if (shuffleOn && tracks.length > 1) { let n = Math.floor(Math.random() * tracks.length); if (n === currentIdx) n = (currentIdx + 1) % tracks.length; selectTrack(n, autoPlay); } else selectTrack(currentIdx + 1, autoPlay); }
     async function togglePlay() { const t = currentTrack(); if (!t) { openStudio("queue"); return; } if (!t.audioUrl && t.audioId) { const blob = await loadTrackAudioBlob(t.audioId); if (blob) t.audioUrl = URL.createObjectURL(blob); } isPlaying = !isPlaying; if (t.audioUrl) { if (audioEl.src !== t.audioUrl) audioEl.src = t.audioUrl; if (isPlaying) await audioEl.play().catch(() => {}); else audioEl.pause(); } else { if (isPlaying) startSynthLoop(); else stopSynthLoop(); } render(); }
     function addAudioFiles(fileList) {
-      const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg)$/i.test(f.name));
+      const files = [...(fileList || [])].filter(isSupportedAudioFile);
       if (!files.length) return;
       const selectedKey = ($("uploadTargetArtistSelect") && $("uploadTargetArtistSelect").value) || "";
       const targetArtistKey = (selectedKey && artistProfiles[selectedKey]) ? selectedKey : "";
