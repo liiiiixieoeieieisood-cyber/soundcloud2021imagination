@@ -104,7 +104,6 @@
       pointer-events: none;
     }
 
-    /* HUD calcado a la captura solo dentro del reproductor expandido */
     .photo-hud-stack {
       position: fixed;
       left: 12px;
@@ -640,11 +639,11 @@
       </div>
       <div class="behind-actions">
         <div class="behind-icons">
-          <button class="metric-btn" id="behindLikeBtn" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="behindLikeCount">0</span></button>
-          <button class="metric-btn" id="repostBtn" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span id="repostCount">0</span></button>
-          <button class="metric-btn" id="behindCommentBtn" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="behindCommentCount">0</span></button>
-          <button class="metric-btn" id="saveBtn" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12l4 4 4-4"/></svg></button>
-          <button class="metric-btn" id="behindMenuBtn" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+          <button class="metric-btn" id="behindLikeBtn" type="button"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="behindLikeCount">0</span></button>
+          <button class="metric-btn" id="behindCommentBtn" type="button"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="behindCommentCount">0</span></button>
+          <button class="metric-btn" id="saveBtn" type="button" aria-label="Compartir"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
+          <button class="metric-btn" id="repostBtn" type="button"><svg class="icon-svg" style="width:22px;height:22px;" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span id="repostCount">0</span></button>
+          <button class="metric-btn" id="behindMenuBtn" type="button" title="Ver perfil del artista" aria-label="Ver perfil del artista"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
         </div>
         <button class="play-circle-white" id="behindPlayBtn" type="button"><svg id="behindPlayIcon" class="icon-svg-fill" style="width:20px;height:20px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
       </div>
@@ -1826,7 +1825,8 @@
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado de guardados"); };
     $("shareBtn").onclick = () => toast("Enlace copiado"); $("castBtn").onclick = () => toast("Buscando dispositivos");
     $("homeAccountBtn").onclick = () => openStudio("account"); $("homeStudioBtn").onclick = () => openStudio("track"); $("tabOpenStudioBtn").onclick = () => openStudio("track");
-    $("moreBtn").onclick = () => openStudio("track"); $("behindMenuBtn").onclick = () => openStudio("track");
+    $("moreBtn").onclick = () => { $("behindView").classList.add("open"); const t = currentTrack(); syncDescriptionClampState((t && t.description) || ""); };
+    $("behindMenuBtn").onclick = openCurrentTrackArtist;
 
     $("focusCommentBtn").onclick = openCommentsSheet; $("behindCommentBtn").onclick = openCommentsSheet; $("openCommentsSheetFromBehindBtn").onclick = openCommentsSheet;
     $("scCloseCommentsBtn").onclick = closeCommentsSheet; $("scCommentsBackdrop").addEventListener("click", (e) => { if (e.target === $("scCommentsBackdrop")) closeCommentsSheet(); });
