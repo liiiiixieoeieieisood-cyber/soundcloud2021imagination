@@ -1,11 +1,16 @@
 {
-  "background_color": "#ffffff",
-  "dir": "ltr",
-  "display": "standalone",
   "name": "SoundCloud 2021",
-  "orientation": "any",
-  "scope": "/",
   "short_name": "SC 2021",
-  "start_url": "/https://liiiiixieoeieieisood-cyber.github.io/soundcloud2021imagination/mobile/",
-  "theme_color": "#ffffff"
+  "description": "Archivo oscuro estilo SoundCloud 2021 con reproductor y perfiles.",
+  "dir": "ltr",
+  "start_url": "./mobile/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    { "src": "./launchericon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./launchericon-512x512.png", "sizes": "512x512", "type": "image/png" }
+  ]
 }
