@@ -141,38 +141,9 @@
       word-break: break-word;
     }
 
-    .photo-comment-bubble {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
-      max-width: 100%;
-      margin: 0 auto 10px;
-      padding: 4px 14px 4px 5px;
-      border-radius: 999px;
-      background: rgba(34, 34, 38, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-      cursor: pointer;
-    }
-    .player-view.open .photo-comment-bubble { display: inline-flex; }
-    .photo-comment-bubble img {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      object-fit: cover;
-      background: var(--surface-2);
-      flex-shrink: 0;
-    }
-    .photo-comment-emojis {
-      font-size: 16px;
-      letter-spacing: 2px;
-      line-height: 1;
-      white-space: nowrap;
-    }
-
     .player-view.open .story-meta { opacity: 0; pointer-events: none; }
     .player-view.open .comment-capsule { display: none; }
+    .player-view.open #minimizePlayerBtn,
     .player-view.open .top-actions .ghost-btn,
     .player-view.open #openBehindBtn { display: none; }
     .player-view.open .photo-top-icons { display: flex; }
@@ -200,9 +171,13 @@
     }
     .player-view.open .bottom-stack {
       padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: none;
+      animation: none;
     }
     .player-view.open .bottom-bar-88125 {
       padding: 4px 10px 0;
+      transform: none;
+      animation: none;
     }
     .player-view.open #queueQuickBtn { display: none; }
     .player-view.open #shareBtn { order: 3; }
@@ -401,8 +376,8 @@
     .album-check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; }
     .album-check-item input { width: auto; }
 
-    .dock-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(11, 11, 14, 0.95); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease; }
-    .dock-wrap.player-expanded { background: transparent; border-top-color: transparent; backdrop-filter: none; pointer-events: none; }
+    .dock-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(11, 11, 14, 0.95); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); transform: none; animation: none; }
+    .dock-wrap.player-expanded { background: transparent; border-top-color: transparent; backdrop-filter: none; pointer-events: none; transform: none; animation: none; }
     .dock-wrap.player-expanded .mini-player { display: none; }
     .mini-player { display: flex; align-items: center; gap: 12px; margin: 0; padding: 9px 14px; background: rgba(20, 20, 24, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
     .mini-expand-btn { min-width: 0; flex: 1; text-align: left; display: flex; flex-direction: column; gap: 1px; }
@@ -623,10 +598,6 @@
         <div class="track-title" id="mainTitle"></div>
         <button class="track-artist" id="mainArtist" type="button"></button>
       </div>
-      <button type="button" class="photo-comment-bubble" id="photoCommentBubble" aria-label="Ver comentarios">
-        <img id="photoBubbleAvatar" src="" alt="" />
-        <span class="photo-comment-emojis" id="photoBubbleEmojis">💜💜💜💜</span>
-      </button>
       <div class="wave-box" id="waveBox">
         <canvas id="waveCanvas" class="wave-canvas"></canvas>
         <canvas id="waveRefCanvas" class="wave-reflection"></canvas>
@@ -1478,11 +1449,11 @@
       ensureWaveSizes();
       const canvas = $("waveCanvas"), refCanvas = $("waveRefCanvas"), ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, waveW, waveH);
-      const bars = 128, gap = waveW / bars, nowPulse = isPlaying ? (0.94 + 0.06 * Math.sin(performance.now() * 0.008)) : 1;
+      const bars = 128, gap = waveW / bars;
       for (let i = 0; i < bars; i++) {
         const pos = i / bars;
         const waveSeed = Math.abs(Math.sin(i * 0.88 + Math.max(0, currentIdx) * 1.7 + 0.4)) * 0.72 + Math.abs(Math.cos(i * 0.31)) * 0.28;
-        const amp = Math.min(waveH, (0.24 + waveSeed * 0.76) * waveH * 0.96 * nowPulse);
+        const amp = Math.min(waveH, (0.24 + waveSeed * 0.76) * waveH * 0.96);
         const played = pos <= smoothRatio;
         ctx.fillStyle = played ? "#ff5500" : "rgba(255,255,255,0.94)";
         ctx.fillRect(i * gap, waveH - amp, Math.max(1.6, gap * 0.68), amp);
@@ -1707,14 +1678,9 @@
       syncArtistSuggestions();
       const t = currentTrack(), profile = getArtistProfileOrEmpty(t ? t.artist : activeArtistKey);
       $("mainTitle").textContent = t ? t.title : "";
-      $("photoHudArtist").innerHTML = t && (profile.name || t.artist) ? `${escapeHtml(profile.name || t.artist)}${verifiedBadgeHtml(profile.verified)}${subBadgeHtml(profile.tier)}` : "";
+      $("photoHudArtist").innerHTML = t && (profile.name || t.artist) ? `${escapeHtml(profile.name || t.artist)}${verifiedBadgeHtml(profile.verified)}` : "";
       $("photoHudTitle").textContent = t ? t.title : "";
       $("photoFollowBtn").style.color = profile.following ? "var(--accent)" : "#f4f4f5";
-      const commentsList = normalizeCommentsArray(t && t.comments);
-      const latestComment = commentsList[commentsList.length - 1];
-      $("photoBubbleAvatar").src = (latestComment && latestComment.avatar) || profile.avatar || (t && (t.cover || t.bg)) || fallbackImg;
-      const emojiMatch = latestComment && String(latestComment.text || "").match(/([\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}])/gu);
-      $("photoBubbleEmojis").textContent = emojiMatch && emojiMatch.length ? emojiMatch.slice(0, 4).join("") : "💜💜💜💜";
       $("mainArtist").innerHTML = t && (profile.name || t.artist) ? `${escapeHtml(profile.name || t.artist)}${verifiedBadgeHtml(profile.verified)}${subBadgeHtml(profile.tier)}` : "";
       $("mainArtist").style.display = t && (profile.name || t.artist) ? "inline-flex" : "none";
       $("likeCount").textContent = t ? fmtCount(t.likes) : "0"; $("likeBtn").classList.toggle("liked", Boolean(t && t.liked));
@@ -1793,7 +1759,6 @@
     $("minimizePlayerBtn").onclick = () => setPlayerExpanded(false);
     $("photoCollapseBtn").onclick = () => setPlayerExpanded(false);
     $("photoFollowBtn").onclick = () => toggleFollowActiveArtist();
-    $("photoCommentBubble").onclick = openCommentsSheet;
     $("repostPhotoBtn").onclick = () => { const t = currentTrack(); if (t) { t.reposts += 1; const ownerKey = findArtistKeyByHandleOrName(t.artist); if (ownerKey) recordActivity(ownerKey, "repost", { title: t.title || "Sin título", targetIndex: currentIdx, at: Date.now() }); render(); saveState(); toast("Repost hecho"); } };
     $("prevTrackBtn").onclick = () => { if (tracks.length) selectTrack(currentIdx - 1, isPlaying); }; $("nextTrackBtn").onclick = () => { if (tracks.length) selectNextTrack(isPlaying); };
     $("openBehindBtn").onclick = () => { $("behindView").classList.add("open"); const t = currentTrack(); syncDescriptionClampState((t && t.description) || ""); }; $("backFromBehindBtn").onclick = () => $("behindView").classList.remove("open");
