@@ -1042,10 +1042,8 @@
         </div>
       </div>
       <label>Nombre visible (display name)</label><input name="name" required placeholder="Ej. hoshie star" />
-      <div class="grid-2">
-        <div><label>Handle principal (@handle)</label><input name="handle" required placeholder="Ej. hoshie_bilbao" /></div>
-        <div><label>Segundo handle (opcional)</label><input name="secondaryHandle" placeholder="Ej. hoshie_alt" /></div>
-      </div>
+      <label>Handles (@handle, separados por coma o punto — sin límite)</label>
+      <input name="handlesText" required placeholder="Ej. hoshie_bilbao, hoshie_alt. hoshie_archive" />
       <label>Subtitulo / ubicacion</label><input name="subtitle" placeholder="Ej. Bilbao" />
       <div class="grid-2">
         <div><label>Seguidores</label><input type="number" name="followers" min="0" value="0" /></div>
@@ -1093,10 +1091,8 @@
       <div class="tab-panel" id="tab-profile">
         <div style="display:flex;gap:8px;align-items:center;"><select id="profileSelect"></select><button type="button" class="btn-secondary" id="newArtistBtn">+ Nuevo</button><button type="button" class="queue-del" id="deleteArtistBtn">Borrar</button></div>
         <label>Nombre visible (display name)</label><input name="profileName" />
-        <div class="grid-2">
-          <div><label>Handle principal (@handle)</label><input name="profileHandle" placeholder="Ej. hoshie_bilbao" /></div>
-          <div><label>Segundo handle (opcional)</label><input name="profileSecondaryHandle" placeholder="Ej. hoshie_alt" /></div>
-        </div>
+        <label>Handles (@handle, separados por coma o punto — sin límite)</label>
+        <input name="profileHandlesText" placeholder="Ej. hoshie_bilbao, hoshie_alt. hoshie_archive" />
         <label>Subtitulo / ubicacion</label><input name="profileSubtitle" />
         <div class="grid-2"><div><label>Seguidores</label><input type="number" name="profileFollowers" min="0" /></div><div><label>Siguiendo</label><input type="number" name="profileFollowingCount" min="0" /></div></div>
         <div class="grid-2">
@@ -1243,23 +1239,52 @@
       return String(v || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
     }
 
+    function parseHandlesInput(raw, fallback = "") {
+      const parts = Array.isArray(raw) ? raw : String(raw || "").split(/[,\.;\s]+/);
+      const list = parts
+        .map(normalizeHandle)
+        .filter((h, i, arr) => h && arr.indexOf(h) === i);
+      if (!list.length && fallback) {
+        const fb = normalizeHandle(fallback);
+        if (fb) list.push(fb);
+      }
+      return list;
+    }
+
     function getProfileHandles(prof, key = "") {
       const p = prof || {};
+      if (Array.isArray(p.handles) && p.handles.length) {
+        return parseHandlesInput(p.handles, key);
+      }
       const primary = normalizeHandle(p.handle || key);
       const secondary = normalizeHandle(p.secondaryHandle || "");
       return [primary, secondary].filter((h, i, arr) => h && arr.indexOf(h) === i);
     }
 
-    function ensureUniqueHandle(desired, excludeKey = "") {
-      const base = normalizeHandle(desired) || "artista";
+    function ensureUniqueHandles(desiredList, excludeKey = "", fallback = "artista") {
       const used = new Set();
       getArtistKeys().filter((k) => k !== excludeKey).forEach((k) => {
         getProfileHandles(artistProfiles[k], k).forEach((h) => used.add(h));
       });
-      if (!used.has(base)) return base;
-      let n = 2;
-      while (used.has(`${base}_${n}`)) n++;
-      return `${base}_${n}`;
+      const rawList = parseHandlesInput(desiredList, fallback);
+      const result = [];
+      rawList.forEach((h) => {
+        if (!used.has(h) && !result.includes(h)) {
+          used.add(h);
+          result.push(h);
+        } else if (!result.length) {
+          let n = 2;
+          while (used.has(`${h}_${n}`)) n++;
+          const unique = `${h}_${n}`;
+          used.add(unique);
+          result.push(unique);
+        }
+      });
+      return result.length ? result : [fallback];
+    }
+
+    function ensureUniqueHandle(desired, excludeKey = "") {
+      return ensureUniqueHandles([desired], excludeKey, "artista")[0];
     }
 
     function getArtistKeys() { return Object.keys(artistProfiles); }
@@ -1288,7 +1313,7 @@
       if (!allowCreate) return "";
       const handle = ensureUniqueHandle(cleaned);
       const key = artistProfiles[cleaned] ? `${cleaned} (@${handle})` : cleaned;
-      artistProfiles[key] = { name: cleaned, handle, secondaryHandle: "", subtitle: "", bio: "", followers: 0, followingCount: 0, following: false, subscribed: false, tier: "none", verified: false, avatar: "", banner: "" };
+      artistProfiles[key] = { name: cleaned, handles: [handle], handle, secondaryHandle: "", subtitle: "", bio: "", followers: 0, followingCount: 0, following: false, subscribed: false, tier: "none", verified: false, avatar: "", banner: "" };
       return key;
     }
 
@@ -1299,9 +1324,10 @@
         sel.innerHTML = '<option value="">-- Seleccionar cuenta de artista --</option>';
         keys.forEach((k) => {
           const p = artistProfiles[k] || {};
+          const handles = getProfileHandles(p, k);
           const o = document.createElement("option");
           o.value = k;
-          o.textContent = `${p.name || k}${p.handle ? ` (@${p.handle})` : ""}`;
+          o.textContent = `${p.name || k}${handles.length ? ` (@${handles[0]})` : ""}`;
           sel.appendChild(o);
         });
         if (selectedKey && artistProfiles[selectedKey]) sel.value = selectedKey;
@@ -1329,6 +1355,7 @@
       } else {
         list.forEach((k) => {
           const p = artistProfiles[k] || {};
+          const handles = getProfileHandles(p, k);
           const row = document.createElement("div");
           row.className = "following-row";
           const isF = Boolean(p.following);
@@ -1336,7 +1363,7 @@
             <img class="following-avatar" src="${escapeHtml(p.avatar || fallbackImg)}" alt="" />
             <button type="button" class="following-main">
               <div class="following-name">${escapeHtml(p.name || k)}${verifiedBadgeHtml(p.verified)}</div>
-              <div class="following-sub">${escapeHtml(p.subtitle || p.handle || "ARTIST")}</div>
+              <div class="following-sub">${escapeHtml(p.subtitle || (handles[0] ? `@${handles[0]}` : "ARTIST"))}</div>
               <div class="following-count"><svg class="icon-svg" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span>${fmtCount(p.followers)}</span></div>
             </button>
             <button type="button" class="follow-square-btn ${isF ? "is-following" : ""}" title="${isF ? "Following" : "Seguir"}">
@@ -1558,10 +1585,13 @@
       if (data.artistProfiles && typeof data.artistProfiles === "object") {
         Object.entries(data.artistProfiles).forEach(([k, p]) => {
           const prof = p && typeof p === "object" ? p : {};
-          const primary = ensureUniqueHandle(prof.handle || k, k);
-          const secondaryRaw = normalizeHandle(prof.secondaryHandle || "");
-          const secondary = (secondaryRaw && secondaryRaw !== primary) ? secondaryRaw : "";
-          artistProfiles[k] = { ...prof, name: prof.name || k, handle: primary, secondaryHandle: secondary, tier: ["none", "supporter", "pro"].includes(prof.tier) ? prof.tier : (prof.subscribed ? "supporter" : "none"), subscribed: Boolean(prof.subscribed || (prof.tier && prof.tier !== "none")) };
+          const rawHandles = Array.isArray(prof.handles) && prof.handles.length
+            ? prof.handles
+            : [prof.handle || k, prof.secondaryHandle || ""];
+          const handles = ensureUniqueHandles(rawHandles, k, normalizeHandle(k) || "artista");
+          const primary = handles[0];
+          const secondary = handles[1] || "";
+          artistProfiles[k] = { ...prof, name: prof.name || k, handles, handle: primary, secondaryHandle: secondary, tier: ["none", "supporter", "pro"].includes(prof.tier) ? prof.tier : (prof.subscribed ? "supporter" : "none"), subscribed: Boolean(prof.subscribed || (prof.tier && prof.tier !== "none")) };
         });
       }
       if (Array.isArray(data.tracks)) data.tracks.forEach((tr, i) => {
@@ -1593,7 +1623,7 @@
     function getArtistProfileOrEmpty(nameOrHandle) {
       const existingKey = findArtistKeyByHandleOrName(nameOrHandle);
       if (existingKey && artistProfiles[existingKey]) return artistProfiles[existingKey];
-      return { name: String(nameOrHandle || ""), handle: "", secondaryHandle: "", subtitle: "", bio: "", followers: 0, followingCount: 0, following: false, subscribed: false, tier: "none", verified: false, avatar: "", banner: "" };
+      return { name: String(nameOrHandle || ""), handles: [], handle: "", secondaryHandle: "", subtitle: "", bio: "", followers: 0, followingCount: 0, following: false, subscribed: false, tier: "none", verified: false, avatar: "", banner: "" };
     }
 
     function updateMediaSession() {
@@ -1640,8 +1670,9 @@
       const dl = $("artistSuggestions"); dl.innerHTML = "";
       getArtistKeys().forEach((k) => {
         const p = artistProfiles[k] || {};
+        const handles = getProfileHandles(p, k);
         const o = document.createElement("option");
-        o.value = p.handle ? `@${p.handle}` : k; o.label = p.name || k; dl.appendChild(o);
+        o.value = handles[0] ? `@${handles[0]}` : k; o.label = `${p.name || k}${handles.length > 1 ? ` (${handles.map((h) => "@" + h).join(", ")})` : ""}`; dl.appendChild(o);
       });
     }
     const readDataUrl = (file, cb) => { if (!file) return; const r = new FileReader(); r.onload = () => cb(String(r.result || "")); r.readAsDataURL(file); };
@@ -1822,8 +1853,9 @@
       if (!keys.length) { container.innerHTML = '<div style="color:var(--muted);font-size:13px;">No hay artistas que coincidan.</div>'; return; }
       keys.forEach((key) => {
         const p = artistProfiles[key] || {}, count = tracks.filter((tr) => findArtistKeyByHandleOrName(tr.artist) === key).length;
+        const handles = getProfileHandles(p, key);
         const card = document.createElement("button"); card.type = "button"; card.className = "artist-directory-card";
-        card.innerHTML = `<span class="artist-directory-avatar-ring ${hasArtistActivity(key) ? "has-activity" : ""}"><img src="${escapeHtml(p.avatar || fallbackImg)}" alt="" /></span><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;flex-wrap:wrap;font-size:15px;font-weight:700;">${escapeHtml(p.name || key)}${verifiedBadgeHtml(p.verified)}${subBadgeHtml(p.tier)}</div><div class="archive-row-meta">${escapeHtml(p.subtitle || "")}${p.subtitle ? " · " : ""}${fmtCount(p.followers)} seguidores · ${count} pistas</div></div><span class="ghost-btn">Abrir</span>`;
+        card.innerHTML = `<span class="artist-directory-avatar-ring ${hasArtistActivity(key) ? "has-activity" : ""}"><img src="${escapeHtml(p.avatar || fallbackImg)}" alt="" /></span><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;flex-wrap:wrap;font-size:15px;font-weight:700;">${escapeHtml(p.name || key)}${verifiedBadgeHtml(p.verified)}${subBadgeHtml(p.tier)}</div><div class="archive-row-meta">${handles.length ? `${escapeHtml(handles.map((h) => "@" + h).join(" · "))} · ` : ""}${escapeHtml(p.subtitle || "")}${p.subtitle ? " · " : ""}${fmtCount(p.followers)} seguidores · ${count} pistas</div></div><span class="ghost-btn">Abrir</span>`;
         card.onclick = () => openArtistProfileFor(key); container.appendChild(card);
       });
     }
@@ -1837,7 +1869,7 @@
       $("tabAddArtistBtn").style.display = (isHub && activeHubTab === "artists") ? "inline-flex" : "none";
       if (isHub) {
         titleEl.textContent = "Artistas"; const q = searchQuery.trim().toLowerCase();
-        if (activeHubTab === "artists") { $("tabSearchInput").placeholder = "Buscar artista por nombre o ubicación..."; renderArtistsDirectory(body, searchQuery); }
+        if (activeHubTab === "artists") { $("tabSearchInput").placeholder = "Buscar artista por nombre, handle o ubicación..."; renderArtistsDirectory(body, searchQuery); }
         else if (activeHubTab === "tracks") { $("tabSearchInput").placeholder = "Buscar pista, artista o género..."; const ft = tracks.filter((tr) => { const prof = getArtistProfileOrEmpty(tr.artist); return `${tr.title || ""} ${tr.artist || ""} ${prof.name || ""} ${tr.genre || ""}`.toLowerCase().includes(q); }); const box = document.createElement("div"); renderTrackRows(box, ft); body.appendChild(box); }
         else { $("tabSearchInput").placeholder = "Buscar álbum, EP o artista..."; const fa = albums.filter((al) => { const prof = getArtistProfileOrEmpty(al.artist); return `${al.title || ""} ${al.artist || ""} ${prof.name || ""} ${al.year || ""}`.toLowerCase().includes(q); }); if (!fa.length) body.innerHTML = '<div style="color:var(--muted);font-size:13px;">Sin álbumes aún.</div>'; else { const grid = document.createElement("div"); grid.className = "hub-albums-grid"; renderAlbumCards(grid, fa); body.appendChild(grid); } }
       } else if (activeNav === "buscar") {
@@ -1890,6 +1922,7 @@
     function renderArtistProfile() {
       const keys = getArtistKeys(); if (!activeArtistKey && keys.length) activeArtistKey = keys[0];
       const profile = getArtistProfileOrEmpty(activeArtistKey);
+      const handles = getProfileHandles(profile, activeArtistKey);
       const artistTracks = tracks.filter((tr) => findArtistKeyByHandleOrName(tr.artist) === activeArtistKey);
       const artistAlbums = albums.filter((al) => findArtistKeyByHandleOrName(al.artist) === activeArtistKey);
       const activeT = currentTrack(), bar = $("artistSwitcherBar"); bar.innerHTML = "";
@@ -1901,7 +1934,10 @@
       $("artistProfileRingBtn").title = hasAct ? "Ver último estado" : "Sin actividad reciente";
       $("artistProPill").style.display = profile.tier === "pro" ? "inline-flex" : "none";
       $("artistProfileName").innerHTML = `${escapeHtml(profile.name)}${verifiedBadgeHtml(profile.verified)}${subBadgeHtml(profile.tier)}`;
-      $("artistProfileLocation").textContent = profile.subtitle || ""; $("artistProfileLocation").style.display = profile.subtitle ? "block" : "none";
+      const locParts = [];
+      if (handles.length) locParts.push(handles.map((h) => `@${h}`).join(" · "));
+      if (profile.subtitle) locParts.push(profile.subtitle);
+      $("artistProfileLocation").textContent = locParts.join(" · "); $("artistProfileLocation").style.display = locParts.length ? "block" : "none";
       $("artistFollowersLink").textContent = `${fmtCount(profile.followers)} followers`;
       $("artistFollowingLink").textContent = `${fmtCount(profile.followingCount)} following`;
       $("artistTracksCountLabel").textContent = `${artistTracks.length} pistas`;
@@ -2011,7 +2047,14 @@
       toast(`${files.length} pista(s) subida(s) a ${artistProfiles[targetArtistKey].name || targetArtistKey}`);
     }
 
-    function updateNewArtistPreview() { const f = $("newArtistForm"), name = (f.name.value || "").trim() || "Display name", h1 = normalizeHandle(f.handle.value || name) || "handle", h2 = normalizeHandle(f.secondaryHandle.value || ""); $("newArtistPreviewName").textContent = name; $("newArtistPreviewHandles").textContent = h2 && h2 !== h1 ? `@${h1} · @${h2}` : `@${h1}`; $("newArtistPreviewAvatar").src = (f.avatarUrl.value || "").trim() || fallbackImg; }
+    function updateNewArtistPreview() {
+      const f = $("newArtistForm");
+      const name = (f.name.value || "").trim() || "Display name";
+      const handles = parseHandlesInput(f.handlesText.value || name, name);
+      $("newArtistPreviewName").textContent = name;
+      $("newArtistPreviewHandles").textContent = handles.length ? handles.map((h) => `@${h}`).join(" · ") : "@handle";
+      $("newArtistPreviewAvatar").src = (f.avatarUrl.value || "").trim() || fallbackImg;
+    }
 
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((btn) => { btn.onclick = () => { const inp = $("commentInput"); inp.value = `${inp.value}${btn.dataset.emoji}`; inp.focus(); }; });
     document.querySelectorAll(".hub-tab-btn").forEach((btn) => { btn.onclick = () => setHubTab(btn.dataset.htab); });
@@ -2122,9 +2165,10 @@
     $("newArtistAvatarFile").onchange = (e) => readDataUrl(e.target.files[0], (url) => { $("newArtistForm").avatarUrl.value = url; updateNewArtistPreview(); }); $("newArtistBannerFile").onchange = (e) => readDataUrl(e.target.files[0], (url) => { $("newArtistForm").bannerUrl.value = url; });
     $("newArtistForm").onsubmit = (e) => {
       e.preventDefault(); const f = e.target, name = f.name.value.trim(); if (!name) return;
-      const handle = ensureUniqueHandle(f.handle.value || name), secRaw = normalizeHandle(f.secondaryHandle.value || ""), secondaryHandle = (secRaw && secRaw !== handle) ? secRaw : "", tier = ["none", "supporter", "pro"].includes(f.tier.value) ? f.tier.value : "none";
+      const handles = ensureUniqueHandles(f.handlesText.value || name, "", normalizeHandle(name) || "artista");
+      const handle = handles[0], secondaryHandle = handles[1] || "", tier = ["none", "supporter", "pro"].includes(f.tier.value) ? f.tier.value : "none";
       const key = artistProfiles[name] ? `${name} (@${handle})` : name;
-      artistProfiles[key] = { name, handle, secondaryHandle, subtitle: f.subtitle.value.trim(), followers: Math.max(0, Number(f.followers.value || 0)), followingCount: Math.max(0, Number(f.followingCount.value || 0)), following: false, subscribed: tier !== "none", tier, verified: Boolean(f.verified.checked), bio: f.bio.value, avatar: f.avatarUrl.value.trim(), banner: f.bannerUrl.value.trim() };
+      artistProfiles[key] = { name, handles, handle, secondaryHandle, subtitle: f.subtitle.value.trim(), followers: Math.max(0, Number(f.followers.value || 0)), followingCount: Math.max(0, Number(f.followingCount.value || 0)), following: false, subscribed: tier !== "none", tier, verified: Boolean(f.verified.checked), bio: f.bio.value, avatar: f.avatarUrl.value.trim(), banner: f.bannerUrl.value.trim() };
       activeArtistKey = key; $("newArtistModal").classList.remove("open"); render(); saveState(); toast(`${name} creado`);
     };
     const toggleLike = () => { const t = currentTrack(); if (!t) return; t.liked = !t.liked; t.likes = Math.max(0, t.likes + (t.liked ? 1 : -1)); render(); saveState(); };
@@ -2178,7 +2222,14 @@
     const dropZone = $("dropZone"); dropZone.ondragover = (e) => e.preventDefault(); dropZone.ondrop = (e) => { e.preventDefault(); addAudioFiles(e.dataTransfer.files); };
 
     function setStudioTab(tabName) { document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName)); document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tabName}`)); }
-    function fillProfileForm(key) { const f = $("studioForm"), p = artistProfiles[key] || { name: "", handle: "", secondaryHandle: "", subtitle: "", bio: "", followers: 0, followingCount: 0, tier: "none", verified: false, avatar: "", banner: "" }; editingProfileKey = key; f.profileName.value = p.name || ""; f.profileHandle.value = p.handle || (key ? normalizeHandle(key) : ""); f.profileSecondaryHandle.value = p.secondaryHandle || ""; f.profileSubtitle.value = p.subtitle || ""; f.profileFollowers.value = p.followers || 0; f.profileFollowingCount.value = p.followingCount || 0; f.profileTier.value = p.tier || (p.subscribed ? "supporter" : "none"); f.profileVerified.checked = Boolean(p.verified); f.profileBio.value = p.bio || ""; f.profileAvatarUrl.value = p.avatar || ""; f.profileBannerUrl.value = p.banner || ""; }
+    function fillProfileForm(key) {
+      const f = $("studioForm"), p = artistProfiles[key] || { name: "", handles: [], handle: "", secondaryHandle: "", subtitle: "", bio: "", followers: 0, followingCount: 0, tier: "none", verified: false, avatar: "", banner: "" };
+      const handles = getProfileHandles(p, key);
+      editingProfileKey = key;
+      f.profileName.value = p.name || "";
+      f.profileHandlesText.value = handles.join(", ");
+      f.profileSubtitle.value = p.subtitle || ""; f.profileFollowers.value = p.followers || 0; f.profileFollowingCount.value = p.followingCount || 0; f.profileTier.value = p.tier || (p.subscribed ? "supporter" : "none"); f.profileVerified.checked = Boolean(p.verified); f.profileBio.value = p.bio || ""; f.profileAvatarUrl.value = p.avatar || ""; f.profileBannerUrl.value = p.banner || "";
+    }
     function refreshProfileSelect(selectedKey) { const sel = $("profileSelect"), keys = getArtistKeys(); sel.innerHTML = ""; if (!keys.length) { sel.innerHTML = '<option value="">Sin perfiles</option>'; fillProfileForm(""); return; } keys.forEach((k) => { const p = artistProfiles[k], o = document.createElement("option"); o.value = k; o.textContent = p.name || k; sel.appendChild(o); }); const target = selectedKey && artistProfiles[selectedKey] ? selectedKey : keys[0]; sel.value = target; fillProfileForm(target); }
     function renderAlbumTracksChecklist(selectedIndices = []) { const box = $("albumTracksChecklist"); box.innerHTML = ""; tracks.forEach((tr, i) => { const prof = getArtistProfileOrEmpty(tr.artist), l = document.createElement("label"); l.className = "album-check-item"; l.innerHTML = `<input type="checkbox" value="${i}" ${selectedIndices.includes(i) ? "checked" : ""} /><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(tr.title || `Pista ${i + 1}`)} — ${escapeHtml(prof.name || tr.artist || "")}</span>`; box.appendChild(l); }); }
     function fillAlbumForm(albumId) { const f = $("studioForm"), al = albums.find((a) => a.id === albumId); editingAlbumId = al ? al.id : ""; f.albumTitle.value = al ? (al.title || "") : ""; f.albumArtist.value = al ? (al.artist || "") : (activeArtistKey || ""); f.albumYear.value = al ? (al.year || "2021") : "2021"; f.albumCoverUrl.value = al ? (al.cover || "") : ""; f.albumBio.value = al ? (al.bio || "") : ""; renderAlbumTracksChecklist(al ? (al.trackIndices || []) : []); }
@@ -2213,7 +2264,8 @@
       const defaultArtistKey = matchedTrackArtist || activeArtistKey || getArtistKeys()[0] || "";
       populateArtistAccountSelects(matchedTrackArtist || defaultArtistKey);
       const tProf = matchedTrackArtist ? artistProfiles[matchedTrackArtist] : null;
-      f.title.value = (t && t.title) || ""; f.artist.value = (tProf && tProf.handle) ? `@${tProf.handle}` : ((t && t.artist) || ""); f.genre.value = (t && t.genre) || ""; f.releaseDate.value = (t && t.releaseDate) || "2021";
+      const tHandles = tProf ? getProfileHandles(tProf, matchedTrackArtist) : [];
+      f.title.value = (t && t.title) || ""; f.artist.value = tHandles[0] ? `@${tHandles[0]}` : ((t && t.artist) || ""); f.genre.value = (t && t.genre) || ""; f.releaseDate.value = (t && t.releaseDate) || "2021";
       f.likes.value = (t && t.likes) || 0; f.plays.value = (t && t.plays) || 0; f.spotlight.checked = Boolean(t && t.spotlight);
       f.description.value = (t && t.description) || ""; f.coverUrl.value = (t && t.cover) || ""; f.bgUrl.value = (t && t.bg) || "";
       f.audioUrl.value = (t && /^https?:\/\//i.test(t.audioUrl || "")) ? t.audioUrl : ""; f.tagsText.value = (t && t.tags ? t.tags : []).join(", ");
@@ -2225,8 +2277,8 @@
     $("trackArtistSelect").onchange = (e) => {
       const k = e.target.value;
       if (!k || !artistProfiles[k]) return;
-      const p = artistProfiles[k];
-      $("studioForm").artist.value = p.handle ? `@${p.handle}` : k;
+      const handles = getProfileHandles(artistProfiles[k], k);
+      $("studioForm").artist.value = handles[0] ? `@${handles[0]}` : k;
     };
 
     $("openStudioBtn").onclick = () => openStudio("track"); $("closeStudioBtn").onclick = () => $("studioModal").classList.remove("open"); $("cancelStudioBtn").onclick = () => $("studioModal").classList.remove("open");
@@ -2267,14 +2319,16 @@
         }
         pruneRepostActivity();
       }
-      const editedName = f.profileName.value.trim(), editedHandle = ensureUniqueHandle(f.profileHandle.value || editedName || editingProfileKey, editingProfileKey), secRaw = normalizeHandle(f.profileSecondaryHandle.value || ""), editedSecondaryHandle = (secRaw && secRaw !== editedHandle) ? secRaw : "", editedTier = ["none", "supporter", "pro"].includes(f.profileTier.value) ? f.profileTier.value : "none";
+      const editedName = f.profileName.value.trim();
+      const editedHandles = ensureUniqueHandles(f.profileHandlesText.value || editedName || editingProfileKey, editingProfileKey, normalizeHandle(editedName || editingProfileKey) || "artista");
+      const editedHandle = editedHandles[0], editedSecondaryHandle = editedHandles[1] || "", editedTier = ["none", "supporter", "pro"].includes(f.profileTier.value) ? f.profileTier.value : "none";
       if (editingProfileKey && artistProfiles[editingProfileKey]) {
         const prev = artistProfiles[editingProfileKey];
-        artistProfiles[editingProfileKey] = { name: editedName || prev.name || editingProfileKey, handle: editedHandle, secondaryHandle: editedSecondaryHandle, subtitle: f.profileSubtitle.value.trim(), followers: Math.max(0, Number(f.profileFollowers.value || 0)), followingCount: Math.max(0, Number(f.profileFollowingCount.value || 0)), following: Boolean(prev.following), subscribed: editedTier !== "none", tier: editedTier, verified: Boolean(f.profileVerified.checked), bio: f.profileBio.value, avatar: f.profileAvatarUrl.value.trim(), banner: f.profileBannerUrl.value.trim() };
+        artistProfiles[editingProfileKey] = { name: editedName || prev.name || editingProfileKey, handles: editedHandles, handle: editedHandle, secondaryHandle: editedSecondaryHandle, subtitle: f.profileSubtitle.value.trim(), followers: Math.max(0, Number(f.profileFollowers.value || 0)), followingCount: Math.max(0, Number(f.profileFollowingCount.value || 0)), following: Boolean(prev.following), subscribed: editedTier !== "none", tier: editedTier, verified: Boolean(f.profileVerified.checked), bio: f.profileBio.value, avatar: f.profileAvatarUrl.value.trim(), banner: f.profileBannerUrl.value.trim() };
         if (activeArtistKey === editingProfileKey) activeArtistKey = editingProfileKey;
       } else if (editedName) {
         const existing = findArtistKeyByHandleOrName(editedHandle), key = existing || (artistProfiles[editedName] ? `${editedName} (@${editedHandle})` : editedName), prev = artistProfiles[key];
-        artistProfiles[key] = { name: editedName, handle: editedHandle, secondaryHandle: editedSecondaryHandle, subtitle: f.profileSubtitle.value.trim(), followers: Math.max(0, Number(f.profileFollowers.value || 0)), followingCount: Math.max(0, Number(f.profileFollowingCount.value || 0)), following: prev ? Boolean(prev.following) : false, subscribed: editedTier !== "none", tier: editedTier, verified: Boolean(f.profileVerified.checked), bio: f.profileBio.value, avatar: f.profileAvatarUrl.value.trim(), banner: f.profileBannerUrl.value.trim() };
+        artistProfiles[key] = { name: editedName, handles: editedHandles, handle: editedHandle, secondaryHandle: editedSecondaryHandle, subtitle: f.profileSubtitle.value.trim(), followers: Math.max(0, Number(f.profileFollowers.value || 0)), followingCount: Math.max(0, Number(f.profileFollowingCount.value || 0)), following: prev ? Boolean(prev.following) : false, subscribed: editedTier !== "none", tier: editedTier, verified: Boolean(f.profileVerified.checked), bio: f.profileBio.value, avatar: f.profileAvatarUrl.value.trim(), banner: f.profileBannerUrl.value.trim() };
         activeArtistKey = key;
       }
       const albTitle = (f.albumTitle.value || "").trim(), checkedIndices = [...$("albumTracksChecklist").querySelectorAll("input[type='checkbox']:checked")].map((cb) => Number(cb.value));
@@ -2306,3 +2360,4 @@
   </script>
 </body>
 </html>
+p
