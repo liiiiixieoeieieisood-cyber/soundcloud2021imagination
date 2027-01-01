@@ -89,13 +89,88 @@
     .player-view {
       position: fixed; inset: 0; z-index: 20; height: 100dvh; width: 100%;
       display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-      background: var(--bg); transform: translateY(100%);
+      background: #030305; transform: translateY(100%);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
     }
     .player-view.open { transform: translateY(0); pointer-events: auto; }
+
     .stage-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
-    .stage-media { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; filter: brightness(0.72); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    .stage-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.16) 40%, rgba(0,0,0,0.97) 100%); pointer-events: none; }
+    .stage-media { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; filter: brightness(0.86) contrast(1.04); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .stage-scrim {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.52) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.06) 34%, rgba(0,0,0,0.22) 60%, rgba(0,0,0,0.97) 100%);
+      pointer-events: none;
+    }
+
+    /* HUD tipo app arriba a la izquierda (sin barra de estado iOS ni burbuja de comentario) */
+    .app-hud-stack {
+      position: fixed;
+      left: 14px;
+      top: calc(62px + env(safe-area-inset-top));
+      z-index: 24;
+      display: none;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 7px;
+      max-width: calc(100% - 28px);
+      pointer-events: none;
+    }
+    .player-view.open .app-hud-stack { display: flex; }
+    .app-hud-artist {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(12, 12, 14, 0.88);
+      color: #f4f4f5;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 2px;
+      line-height: 1.15;
+    }
+    .app-hud-title {
+      display: inline-block;
+      background: rgba(10, 10, 12, 0.92);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 2px;
+      line-height: 1.18;
+      word-break: break-word;
+    }
+
+    .player-view.open .story-meta { opacity: 0; pointer-events: none; }
+    .player-view.open .center-transport { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .player-view.open.show-transport .center-transport { opacity: 1; pointer-events: auto; }
+    .player-view.open .comment-capsule { display: none; }
+    .player-view.open .wave-box { height: 124px; margin-bottom: 14px; }
+    .player-view.open .wave-canvas { height: 82px; }
+    .player-view.open .wave-reflection {
+      height: 42px;
+      opacity: 0.56;
+      filter: none;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0));
+    }
+    .player-view.open .time-pill {
+      top: 82px;
+      transform: translate(-50%, -50%);
+      background: rgba(10, 10, 12, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 3px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .player-view.open .bottom-stack {
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .player-view.open .bottom-bar-88125 {
+      padding: 6px 8px 0;
+    }
+    .dock-wrap.player-expanded .nav-bar { display: none; }
 
     .top-bar { position: relative; z-index: 2; padding: calc(12px + env(safe-area-inset-top)) 14px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
@@ -286,7 +361,7 @@
     .album-check-item input { width: auto; }
 
     .dock-wrap { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(11, 11, 14, 0.95); backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.1); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease; }
-    .dock-wrap.player-expanded { background: rgba(8, 8, 10, 0.72); border-top-color: rgba(255, 255, 255, 0.14); }
+    .dock-wrap.player-expanded { background: transparent; border-top-color: transparent; backdrop-filter: none; pointer-events: none; }
     .dock-wrap.player-expanded .mini-player { display: none; }
     .mini-player { display: flex; align-items: center; gap: 12px; margin: 0; padding: 9px 14px; background: rgba(20, 20, 24, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
     .mini-expand-btn { min-width: 0; flex: 1; text-align: left; display: flex; flex-direction: column; gap: 1px; }
@@ -468,10 +543,14 @@
       <video id="bgVideo" class="stage-media" muted loop playsinline style="display:none;"></video>
       <div class="stage-scrim"></div>
     </div>
+    <div class="app-hud-stack" id="appHudStack">
+      <div class="app-hud-artist" id="appHudArtist"></div>
+      <div class="app-hud-title" id="appHudTitle"></div>
+    </div>
 
     <header class="top-bar">
       <div style="display:flex;gap:8px;align-items:center;">
-        <button class="ghost-btn" id="minimizePlayerBtn" type="button" aria-label="Minimizar">⌄</button>
+        <button class="ghost-btn" id="minimizePlayerBtn" type="button" aria-label="Minimizar"><svg class="icon-svg" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         <button class="story-pill-btn" id="openBehindBtn" type="button">
           <span class="behind-bars-icon" aria-hidden="true">
             <i style="height:6px;"></i><i style="height:12px;"></i><i style="height:9px;"></i>
@@ -919,7 +998,7 @@
     let currentIdx = -1, activeArtistKey = "", activeAlbumId = "", editingProfileKey = "", editingAlbumId = "";
     let activeHubTab = "artists";
     let isPlaying = false, isSaved = false, shuffleOn = false, repeatMode = "none";
-    let zoomLevel = 1.3, currentTime = 0, activeNav = "inicio", isPlayerExpanded = false, searchQuery = "";
+    let zoomLevel = 1.0, currentTime = 0, activeNav = "inicio", isPlayerExpanded = false, searchQuery = "";
     let pendingTrackAudioFile = null, waveW = 0, waveH = 0, waveRefH = 0, isScrubbing = false;
     let smoothRatio = 0;
     let activeStoryArtistKey = "", activeStoryTrackIdx = -1, activeStoryAlbumId = "";
@@ -1326,7 +1405,7 @@
 
     function updateStagePan(ratio) {
       const clamped = Math.min(1, Math.max(0, ratio || 0));
-      const tx = (0.5 - clamped) * Math.min(18, Math.max(6, (zoomLevel - 1) * 42));
+      const tx = (0.5 - clamped) * Math.min(18, Math.max(0, (zoomLevel - 1) * 42));
       const transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scale(${zoomLevel})`;
       $("bgImage").style.transform = transform; $("bgVideo").style.transform = transform;
     }
@@ -1345,15 +1424,19 @@
       ensureWaveSizes();
       const canvas = $("waveCanvas"), refCanvas = $("waveRefCanvas"), ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, waveW, waveH);
-      const bars = 96, gap = waveW / bars, nowPulse = isPlaying ? (0.94 + 0.06 * Math.sin(performance.now() * 0.008)) : 1;
+      const bars = 124, gap = waveW / bars, nowPulse = isPlaying ? (0.94 + 0.06 * Math.sin(performance.now() * 0.008)) : 1;
       for (let i = 0; i < bars; i++) {
-        const waveSeed = Math.abs(Math.sin(i * 0.44 + Math.max(0, currentIdx) * 1.7)) * 0.68 + Math.abs(Math.cos(i * 0.19)) * 0.32;
-        const amp = Math.min(waveH, (0.24 + waveSeed * 0.74) * waveH * 0.9 * nowPulse);
-        const played = (i / bars) <= smoothRatio;
-        ctx.fillStyle = played ? "#ff5500" : "rgba(255,255,255,0.34)";
-        ctx.fillRect(i * gap, waveH - amp, Math.max(1.5, gap * 0.56), amp);
+        const pos = i / bars;
+        const fade = pos > 0.68 ? Math.max(0.06, 1 - (pos - 0.68) / 0.32) : 1;
+        const waveSeed = Math.abs(Math.sin(i * 0.82 + Math.max(0, currentIdx) * 1.7 + 0.6)) * 0.74 + Math.abs(Math.cos(i * 0.27)) * 0.26;
+        const amp = Math.min(waveH, (0.22 + waveSeed * 0.76) * fade * waveH * 0.96 * nowPulse);
+        const played = pos <= smoothRatio;
+        ctx.fillStyle = played ? "#ff5500" : "rgba(255,255,255,0.92)";
+        ctx.fillRect(i * gap, waveH - amp, Math.max(1.5, gap * 0.64), amp);
       }
-      const rctx = refCanvas.getContext("2d"); rctx.clearRect(0, 0, waveW, waveRefH); rctx.drawImage(canvas, 0, waveH - waveRefH, waveW, waveRefH, 0, 0, waveW, waveRefH);
+      const rctx = refCanvas.getContext("2d");
+      rctx.clearRect(0, 0, waveW, waveRefH);
+      rctx.drawImage(canvas, 0, Math.max(0, waveH - waveRefH), waveW, waveRefH, 0, 0, waveW, waveRefH);
       $("timePill").textContent = `${fmtTime(currentTime)} | ${fmtTime(dur)}`;
     }
 
@@ -1570,6 +1653,8 @@
       syncArtistSuggestions();
       const t = currentTrack(), profile = getArtistProfileOrEmpty(t ? t.artist : activeArtistKey);
       $("mainTitle").textContent = t ? t.title : "";
+      $("appHudArtist").innerHTML = t && (profile.name || t.artist) ? `${escapeHtml(profile.name || t.artist)}${verifiedBadgeHtml(profile.verified)}${subBadgeHtml(profile.tier)}` : "";
+      $("appHudTitle").textContent = t ? t.title : "";
       $("mainArtist").innerHTML = t && (profile.name || t.artist) ? `${escapeHtml(profile.name || t.artist)}${verifiedBadgeHtml(profile.verified)}${subBadgeHtml(profile.tier)}` : "";
       $("mainArtist").style.display = t && (profile.name || t.artist) ? "inline-flex" : "none";
       $("likeCount").textContent = t ? fmtCount(t.likes) : "0"; $("likeBtn").classList.toggle("liked", Boolean(t && t.liked));
@@ -1862,6 +1947,11 @@
       }
       $("toggleDescBtn").classList.remove("expanded"); $("studioModal").classList.remove("open"); render(); saveState(); toast("Cambios guardados");
     };
+
+    $("dropZone").addEventListener("click", (e) => {
+      if (!isPlayerExpanded || e.target.closest("button")) return;
+      $("playerView").classList.toggle("show-transport");
+    });
 
     loadState(); render(); hydrateTracksAudio();
   </script>
