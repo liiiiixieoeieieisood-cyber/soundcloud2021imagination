@@ -1,22 +1,27 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
   <title>SoundCloud 2021 — Desktop Archive</title>
   <style>
     :root {
-      --bg: #000000;
-      --surface: #121216;
-      --surface-2: #1c1c22;
-      --glass: rgba(20, 20, 26, 0.82);
-      --text: #f5f5f7;
+      color-scheme: dark;
+      --bg: #0b0b0d;
+      --bg-header: #141417;
+      --surface: #18181c;
+      --surface-2: #222228;
+      --hero-bg: #2a2a30;
+      --glass: rgba(24, 24, 28, 0.9);
+      --text: #f2f2f5;
       --muted: #9e9ea8;
       --accent: #ff5500;
-      --border: rgba(255, 255, 255, 0.12);
-      --rail-w: 236px;
-      --dock-h: 76px;
+      --accent-soft: rgba(255, 85, 0, 0.16);
+      --border: rgba(255, 255, 255, 0.11);
+      --top-h: 48px;
+      --dock-h: 58px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,138 +43,132 @@
     }
     .verified-badge svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 3; fill: none; }
 
-    .desktop-shell {
-      position: fixed; inset: 0; bottom: var(--dock-h);
-      display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr);
-      overflow: hidden;
+    /* Cabecera superior fija tipo SoundCloud Desktop 2019/2021 (modo oscuro forzado) */
+    .sc-topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--top-h); z-index: 45;
+      background: var(--bg-header); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
     }
-
-    .side-rail {
-      background: #09090c;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 18px 12px; overflow-y: auto;
-    }
-    .rail-brand {
+    .sc-topbar-inner {
+      width: 100%; max-width: 1240px; height: 100%; padding: 0 16px;
       display: flex; align-items: center; gap: 10px;
-      padding: 4px 10px 14px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em;
     }
-    .rail-wave { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
-    .rail-wave i { display: block; width: 3px; border-radius: 2px; background: var(--accent); }
-
-    .rail-nav-btn {
-      display: flex; align-items: center; gap: 11px; width: 100%;
-      padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600;
-      color: var(--muted); text-align: left; transition: background 0.15s ease, color 0.15s ease;
+    .sc-logo-btn {
+      display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 10px;
+      background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; letter-spacing: -0.01em;
+      flex-shrink: 0;
     }
-    .rail-nav-btn:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
-    .rail-nav-btn.active { background: rgba(255, 85, 0, 0.14); color: #fff; }
-    .rail-nav-btn.active svg { color: var(--accent); }
-
-    .rail-section-label {
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
-      color: #71717a; padding: 14px 12px 6px;
+    .sc-nav-btn {
+      height: 100%; padding: 0 14px; font-size: 13px; font-weight: 600; color: #d4d4d8;
+      display: inline-flex; align-items: center; border-bottom: 2px solid transparent; white-space: nowrap;
     }
-    .rail-action-btn {
-      display: flex; align-items: center; justify-content: space-between; width: 100%;
-      padding: 9px 12px; border-radius: 10px; font-size: 13px; color: #d4d4d8;
-      text-align: left; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 6px;
+    .sc-nav-btn:hover { color: #fff; }
+    .sc-nav-btn.active { color: #fff; background: #0b0b0d; border-bottom-color: var(--accent); }
+
+    .sc-top-search {
+      flex: 1; min-width: 180px; max-width: 440px; height: 30px;
+      background: #27272c; border: 1px solid rgba(255,255,255,0.08); border-radius: 4px;
+      padding: 0 10px; font-size: 13px; outline: none;
     }
-    .rail-action-btn:hover { border-color: rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); }
+    .sc-top-search:focus { border-color: var(--accent); }
 
-    .rail-account-card {
-      margin-top: auto; padding: 12px; border-radius: 12px;
-      background: var(--surface); border: 1px solid var(--border);
-      display: flex; flex-direction: column; gap: 6px;
+    .sc-top-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
+    .sc-top-btn {
+      padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;
+      color: #e4e4e7; border: 1px solid var(--border); background: #1c1c21; white-space: nowrap;
+    }
+    .sc-top-btn:hover { border-color: rgba(255,255,255,0.28); }
+    .sc-top-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .desktop-shell {
+      position: fixed; inset: var(--top-h) 0 var(--dock-h) 0;
+      overflow: hidden; background: var(--bg);
     }
 
-    .main-stage { position: relative; height: 100%; overflow: hidden; background: var(--bg); }
+    .main-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
 
+    /* Home tipo Desktop (70% feed / 30% sidebar) */
     .home-view { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
-    .home-top {
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-      padding: 16px 28px; background: rgba(8, 8, 10, 0.9); backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08); flex-shrink: 0;
+    .home-scroll {
+      flex: 1; overflow-y: auto; padding: 24px 16px 48px;
+      display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 28px;
+      max-width: 1240px; width: 100%; margin: 0 auto; align-items: start;
     }
-    .home-scroll { flex: 1; overflow-y: auto; padding: 22px 28px 48px; }
-    .home-section-title { font-size: 18px; font-weight: 700; margin: 24px 0 12px; display: flex; align-items: center; justify-content: space-between; }
-    .home-section-title:first-child { margin-top: 0; }
-    .section-link-btn { font-size: 12px; color: var(--accent); font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(255, 85, 0, 0.12); }
+    .home-main-col { min-width: 0; }
+    .home-side-col {
+      position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px;
+    }
+    .side-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px;
+    }
+    .side-box-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; }
+    .side-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .side-stat-val { font-size: 17px; font-weight: 800; color: #fff; }
+    .side-stat-lbl { font-size: 11px; color: var(--muted); }
 
-    .home-artists-strip, .home-cards-strip { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 8px; }
-    .home-artist-tile { width: 92px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+    .home-section-title { font-size: 17px; font-weight: 700; margin: 22px 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .home-section-title:first-child { margin-top: 0; }
+    .section-link-btn { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+    .home-artists-strip, .home-cards-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+    .home-artist-tile { width: 82px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
     .avatar-ring-btn {
-      width: 74px; height: 74px; border-radius: 999px; padding: 2px;
+      width: 64px; height: 64px; border-radius: 999px; padding: 2px;
       background: rgba(255, 255, 255, 0.16); display: grid; place-items: center;
-      transition: transform 0.15s ease;
     }
-    .avatar-ring-btn:hover { transform: scale(1.04); }
     .avatar-ring-btn.has-activity { background: conic-gradient(var(--accent), #ff9900, var(--accent)); }
     .home-artist-avatar { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; background: var(--surface-2); border: 2px solid var(--bg); }
     .home-artist-label { font-size: 12px; color: #e4e4e7; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .home-card { width: 176px; flex-shrink: 0; text-align: left; }
-    .home-card-cover { width: 176px; height: 176px; border-radius: 10px; object-fit: cover; background: var(--surface); border: 1px solid var(--border); display: block; margin-bottom: 8px; }
-    .home-card-title { font-size: 14px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .home-card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .empty-state-box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .home-card { width: 162px; flex-shrink: 0; text-align: left; }
+    .home-card-cover { width: 162px; height: 162px; border-radius: 4px; object-fit: cover; background: var(--surface); border: 1px solid var(--border); display: block; margin-bottom: 7px; }
+    .home-card-title { font-size: 13px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .home-card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empty-state-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 10px; width: 100%; }
 
-    .ghost-btn { padding: 7px 13px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .ghost-btn { padding: 6px 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 600; white-space: nowrap; }
     .ghost-btn:hover { border-color: rgba(255, 255, 255, 0.28); }
-    .ghost-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(255, 85, 0, 0.14); }
+    .ghost-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
     .tab-view { position: absolute; inset: 0; z-index: 15; background: var(--bg); display: none; flex-direction: column; overflow: hidden; }
     .tab-view.open { display: flex; }
-    .tab-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 28px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); background: rgba(8, 8, 10, 0.92); flex-shrink: 0; }
-    .tab-scroll { flex: 1; overflow-y: auto; padding: 22px 28px 48px; }
-    .search-input { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 10px 16px; font-size: 14px; margin-bottom: 16px; outline: none; }
+    .tab-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--bg-header); flex-shrink: 0; }
+    .tab-scroll { flex: 1; overflow-y: auto; padding: 22px 24px 48px; max-width: 1240px; width: 100%; margin: 0 auto; }
+    .search-input { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 9px 14px; font-size: 14px; margin-bottom: 16px; outline: none; }
     .search-input:focus { border-color: var(--accent); }
 
-    .hub-tabs-bar {
-      display: inline-flex; gap: 4px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 4px; border-radius: 12px; margin-bottom: 16px;
-    }
-    .hub-tab-btn { padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .hub-tabs-bar { display: inline-flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); padding: 3px; border-radius: 4px; margin-bottom: 16px; }
+    .hub-tab-btn { padding: 7px 14px; border-radius: 3px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .hub-tab-btn.active { background: var(--surface-2); color: #fff; }
 
-    .player-view {
-      position: absolute; inset: 0; z-index: 20;
-      display: none; flex-direction: column; justify-content: space-between; overflow: hidden;
-      background: var(--bg);
-    }
+    /* Escenario / Player */
+    .player-view { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column; justify-content: space-between; overflow: hidden; background: var(--bg); }
     .player-view.open { display: flex; }
     .stage-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
-    .stage-media { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; filter: brightness(0.66); }
-    .stage-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.22) 45%, rgba(0,0,0,0.96) 100%); pointer-events: none; }
-
-    .top-bar { position: relative; z-index: 2; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .story-pill-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(18, 18, 22, 0.88); border: 1px solid rgba(255, 255, 255, 0.16); font-size: 13px; font-weight: 600; }
-
-    .center-transport { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 42px; }
-    .skip-circle { width: 58px; height: 58px; border-radius: 999px; background: rgba(20, 20, 24, 0.85); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; display: grid; place-items: center; }
-    .play-circle-center { width: 82px; height: 82px; border-radius: 999px; background: rgba(24, 24, 28, 0.92); border: 1px solid rgba(255, 255, 255, 0.22); color: #fff; display: grid; place-items: center; }
-
-    .bottom-stack { position: relative; z-index: 2; padding: 16px 32px 28px; max-width: 1120px; width: 100%; margin: 0 auto; }
-    .story-meta { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
-    .track-title { font-size: 26px; font-weight: 800; line-height: 1.15; }
+    .stage-media { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; filter: brightness(0.55); }
+    .stage-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,11,13,0.78) 0%, rgba(11,11,13,0.35) 45%, rgba(11,11,13,0.97) 100%); pointer-events: none; }
+    .top-bar { position: relative; z-index: 2; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .story-pill-btn { display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; font-weight: 600; }
+    .center-transport { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 38px; }
+    .skip-circle { width: 54px; height: 54px; border-radius: 999px; background: rgba(24,24,28,0.88); border: 1px solid var(--border); color: #fff; display: grid; place-items: center; }
+    .play-circle-center { width: 76px; height: 76px; border-radius: 999px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+    .bottom-stack { position: relative; z-index: 2; padding: 14px 24px 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+    .story-meta { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .track-title { font-size: 24px; font-weight: 800; line-height: 1.15; }
     .track-artist { display: inline-flex; align-items: center; font-size: 14px; color: #d4d4d8; text-decoration: underline; text-underline-offset: 3px; width: fit-content; }
-
-    .wave-box { position: relative; height: 78px; margin-bottom: 14px; user-select: none; cursor: pointer; }
-    .wave-canvas { width: 100%; height: 56px; display: block; }
+    .wave-box { position: relative; height: 76px; margin-bottom: 12px; user-select: none; cursor: pointer; }
+    .wave-canvas { width: 100%; height: 54px; display: block; }
     .wave-reflection { width: 100%; height: 22px; transform: scaleY(-1); opacity: 0.22; filter: blur(3px); pointer-events: none; }
-    .time-pill { position: absolute; right: 0; top: -24px; padding: 3px 9px; border-radius: 6px; background: rgba(11, 11, 12, 0.88); border: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .time-pill { position: absolute; right: 0; top: -22px; padding: 2px 8px; border-radius: 3px; background: rgba(11,11,13,0.9); border: 1px solid var(--border); font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none; }
+    .comment-capsule { display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 6px 12px; margin-bottom: 12px; }
+    .comment-capsule input { flex: 1; background: transparent; border: 0; outline: none; font-size: 13px; min-width: 0; }
+    .comment-capsule button { font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 6px; }
+    .comment-capsule button[type="submit"] { color: var(--accent); }
+    .bottom-bar-88125 { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .bottom-bar-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
+    .bottom-bar-btn.liked { color: var(--accent); font-weight: 700; }
 
-    .comment-capsule { display: flex; align-items: center; gap: 8px; background: rgba(14, 14, 18, 0.86); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px; padding: 7px 16px; margin-bottom: 14px; }
-    .comment-capsule input { flex: 1; background: transparent; border: 0; outline: none; font-size: 14px; min-width: 0; }
-    .comment-capsule button { font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 6px; }
-    .comment-capsule button[data-emoji] { font-size: 16px; padding: 2px 5px; }
-
-    .bottom-bar-88125 { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-variant-numeric: tabular-nums; }
-    .bottom-bar-btn { display: inline-flex; align-items: center; gap: 7px; color: #f5f5f7; }
-    .bottom-bar-btn.liked { color: var(--accent); font-weight: 600; }
-
+    /* Vista de pista tipo captura 2019/2021 (Hero onda gigante + 2 columnas) */
     .behind-view, .artist-view, .album-view {
       position: absolute; inset: 0; z-index: 30; background: var(--bg);
       display: none; flex-direction: column; overflow: hidden;
@@ -178,220 +177,299 @@
     .artist-view { z-index: 35; }
     .album-view { z-index: 38; }
 
-    .behind-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 28px; background: rgba(8, 8, 10, 0.92); border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0; }
-    .behind-top-right { display: flex; align-items: center; gap: 10px; }
-    .icon-svg { width: 20px; height: 20px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
-    .icon-svg-fill { width: 19px; height: 19px; display: block; fill: currentColor; }
+    .behind-top { display: flex; align-items: center; justify-content: space-between; padding: 10px 24px; background: var(--bg-header); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .behind-top-right { display: flex; align-items: center; gap: 8px; }
+    .icon-svg { width: 18px; height: 18px; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .icon-svg-fill { width: 18px; height: 18px; display: block; fill: currentColor; }
 
-    .queue-icon-btn { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; color: var(--muted); }
-    .queue-icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-    .queue-icon-btn.active { color: var(--accent); }
-    .queue-icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .behind-scroll { flex: 1; overflow-y: auto; padding: 0 0 56px; }
+    .behind-inner { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 
-    .behind-scroll { flex: 1; overflow-y: auto; padding: 24px 32px 56px; max-width: 1040px; width: 100%; margin: 0 auto; }
-    .behind-header { display: flex; gap: 22px; align-items: flex-start; }
-    .behind-cover { width: 168px; height: 168px; border-radius: 12px; object-fit: cover; background: #141416; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in; }
-    .behind-meta h1 { font-size: 24px; font-weight: 800; line-height: 1.2; margin-bottom: 6px; }
-    .behind-meta .artist { color: var(--muted); font-size: 16px; margin-bottom: 8px; }
-    .behind-meta .stats { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+    .sc-track-hero {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #2b2b31 0%, #17171b 65%, #111114 100%);
+      border: 1px solid var(--border); border-radius: 4px;
+      padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; align-items: stretch;
+    }
+    .sc-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .sc-hero-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+    .sc-play-orange {
+      width: 56px; height: 56px; border-radius: 999px; background: var(--accent); color: #fff;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .sc-hero-artist-pill {
+      display: inline-block; background: rgba(0,0,0,0.72); color: #d4d4d8;
+      padding: 3px 8px; font-size: 13px; border-radius: 2px; margin-bottom: 4px; text-align: left;
+    }
+    .sc-hero-title-pill {
+      display: block; background: rgba(0,0,0,0.84); color: #fff;
+      padding: 4px 10px; font-size: 21px; font-weight: 700; border-radius: 2px; text-align: left;
+    }
+    .sc-hero-right-meta { text-align: right; flex-shrink: 0; }
+    .sc-hero-date { font-size: 13px; color: #d4d4d8; }
+    .sc-hero-genre-pill {
+      display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px;
+      background: #3a3a42; color: #f4f4f5; font-size: 12px;
+    }
+    .sc-hero-wave-wrap { position: relative; margin-top: 10px; cursor: pointer; user-select: none; }
+    .sc-hero-wave-canvas { width: 100%; height: 96px; display: block; }
+    .sc-hero-pins {
+      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      margin-top: 6px; min-height: 20px; font-size: 11px; color: var(--muted);
+    }
+    .sc-pin-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px;
+      padding: 1px 6px; font-size: 11px; color: #f4f4f5;
+    }
+    .sc-hero-cover {
+      width: 260px; height: 260px; object-fit: cover; border-radius: 2px;
+      background: #0d0d10; border: 1px solid var(--border); cursor: zoom-in;
+    }
 
-    .behind-actions { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 20px; gap: 12px; }
-    .behind-icons { display: flex; align-items: center; gap: 14px; font-size: 14px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-    .metric-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--text); padding: 7px 11px; border-radius: 999px; background: rgba(255,255,255,0.04); }
-    .metric-btn.liked { color: var(--accent); font-weight: 600; background: rgba(255,85,0,0.12); }
-    .play-circle-white { width: 54px; height: 54px; border-radius: 999px; background: #fff; color: #000; display: grid; place-items: center; flex-shrink: 0; }
+    .sc-comment-bar {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+      padding: 8px 10px; margin-top: 16px;
+    }
+    .sc-comment-avatar { width: 32px; height: 32px; border-radius: 2px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
+    .sc-comment-input {
+      flex: 1; background: #0e0e11; border: 1px solid var(--border); border-radius: 3px;
+      padding: 7px 10px; font-size: 13px; outline: none;
+    }
+    .sc-comment-input:focus { border-color: var(--accent); }
 
-    .desc-box { margin-bottom: 20px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px; }
-    .desc-text { font-size: 14px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: #e4e4e7; }
+    .sc-action-metrics-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+    }
+    .sc-action-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sc-act-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 3px; background: var(--surface);
+      border: 1px solid var(--border); font-size: 12px; font-weight: 600;
+    }
+    .sc-act-btn.liked { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .sc-metrics-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .sc-two-cols {
+      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px;
+      margin-top: 18px; align-items: start;
+    }
+    .sc-artist-col-row { display: flex; gap: 18px; align-items: flex-start; }
+    .sc-artist-side-card { width: 130px; flex-shrink: 0; text-align: center; }
+    .sc-artist-side-avatar { width: 108px; height: 108px; border-radius: 999px; object-fit: cover; border: 1px solid var(--border); background: var(--surface); margin: 0 auto 8px; display: block; }
+    .sc-artist-side-name { font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .sc-artist-side-stats { font-size: 11px; color: var(--muted); margin: 4px 0 8px; }
+    .sc-follow-btn { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 3px; padding: 6px 14px; font-size: 12px; font-weight: 600; }
+    .sc-follow-btn.following { background: var(--accent-soft); color: var(--accent); }
+
+    .sc-track-body-col { flex: 1; min-width: 0; }
+    .desc-box { margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; }
+    .desc-text { font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: #e4e4e7; }
     .desc-text.clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .mention-link { color: var(--accent); font-weight: 600; text-decoration: none; }
-    .mention-link:hover { text-decoration: underline; text-underline-offset: 2px; }
-    .link-btn { display: inline-flex; align-items: center; gap: 6px; color: #fff; font-size: 13px; font-weight: 700; margin-top: 8px; }
-    .link-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; fill: none; transition: transform 0.18s ease; }
+    .mention-link { color: var(--accent); font-weight: 600; }
+    .link-btn { display: inline-flex; align-items: center; gap: 5px; color: #fff; font-size: 12px; font-weight: 700; margin-top: 6px; }
+    .link-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.2; fill: none; }
     .link-btn.expanded svg { transform: rotate(180deg); }
 
-    .tags-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
-    .tag-chip { padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid rgba(255,255,255,0.09); font-size: 12px; color: #e4e4e7; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tag-chip { padding: 4px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12px; color: #e4e4e7; }
 
-    .comment-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; background: var(--surface); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; margin-bottom: 8px; }
+    .comment-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; margin-bottom: 7px; }
     .comment-ts { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
 
-    .artist-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid rgba(255,255,255,0.08); margin-top: 16px; }
-    .artist-left { display: flex; align-items: center; gap: 12px; min-width: 0; text-align: left; flex: 1; }
-    .avatar { width: 54px; height: 54px; border-radius: 999px; object-fit: cover; background: #1c1c20; flex-shrink: 0; }
-    .artist-name { display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; }
-    .artist-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .sc-right-rail-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 14px;
+    }
+    .sc-pro-cta {
+      display: inline-block; margin-top: 10px; background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 3px;
+    }
 
-    .artist-banner-wrap { position: relative; height: 220px; background: #0d0d10; overflow: hidden; flex-shrink: 0; }
-    .artist-banner { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.76); display: block; }
-    .artist-banner-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.92) 100%); pointer-events: none; }
-    .artist-profile-body { padding: 0 32px 56px; max-width: 1040px; width: 100%; margin: 0 auto; }
-    .artist-identity-row { display: flex; gap: 16px; align-items: flex-end; margin-top: -50px; margin-bottom: 14px; position: relative; z-index: 2; }
-    .artist-profile-ring { width: 104px; height: 104px; border-radius: 999px; padding: 3px; background: rgba(255,255,255,0.18); flex-shrink: 0; display: grid; place-items: center; }
+    /* Perfil artista, álbum, cola */
+    .artist-banner-wrap { position: relative; height: 210px; background: #141417; overflow: hidden; flex-shrink: 0; }
+    .artist-banner { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75); display: block; }
+    .artist-banner-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(11,11,13,0.95) 100%); pointer-events: none; }
+    .artist-profile-body { padding: 0 24px 56px; max-width: 1120px; width: 100%; margin: 0 auto; }
+    .artist-identity-row { display: flex; gap: 16px; align-items: flex-end; margin-top: -48px; margin-bottom: 14px; position: relative; z-index: 2; }
+    .artist-profile-ring { width: 98px; height: 98px; border-radius: 999px; padding: 3px; background: rgba(255,255,255,0.18); flex-shrink: 0; display: grid; place-items: center; }
     .artist-profile-ring.has-activity { background: conic-gradient(var(--accent), #ff9900, var(--accent)); }
-    .artist-profile-avatar { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 3px solid var(--bg); background: #18181c; }
+    .artist-profile-avatar { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 3px solid var(--bg); background: var(--surface); }
 
     .artist-switcher-bar, .spotlight-strip { display: flex; gap: 10px; overflow-x: auto; padding: 8px 0 12px; }
-    .artist-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px 6px 8px; border-radius: 999px; background: var(--surface); border: 1px solid rgba(255,255,255,0.1); font-size: 12px; white-space: nowrap; color: var(--muted); }
+    .artist-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; white-space: nowrap; color: var(--muted); }
     .artist-chip img { width: 22px; height: 22px; border-radius: 999px; object-fit: cover; }
-    .artist-chip.active { background: rgba(255, 85, 0, 0.15); color: #fff; border-color: var(--accent); font-weight: 600; }
+    .artist-chip.active { background: var(--accent-soft); color: #fff; border-color: var(--accent); font-weight: 600; }
 
-    .artist-directory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-    .artist-directory-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1px solid rgba(255,255,255,0.08); text-align: left; width: 100%; }
-    .artist-directory-avatar-ring { width: 54px; height: 54px; border-radius: 999px; padding: 2px; background: rgba(255,255,255,0.14); flex-shrink: 0; display: grid; place-items: center; }
+    .artist-directory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .artist-directory-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); text-align: left; width: 100%; }
+    .artist-directory-avatar-ring { width: 52px; height: 52px; border-radius: 999px; padding: 2px; background: rgba(255,255,255,0.14); flex-shrink: 0; display: grid; place-items: center; }
     .artist-directory-avatar-ring.has-activity { background: conic-gradient(var(--accent), #ff9900, var(--accent)); }
     .artist-directory-avatar-ring img { width: 100%; height: 100%; border-radius: 999px; object-fit: cover; border: 2px solid var(--bg); }
 
-    .hub-albums-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px; }
+    .hub-albums-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 16px; }
     .hub-albums-grid .home-card { width: 100%; }
     .hub-albums-grid .home-card-cover { width: 100%; height: auto; aspect-ratio: 1 / 1; }
 
     .archive-location { font-size: 13px; color: #b8b8c2; margin-top: 4px; }
     .archive-stats { font-size: 13px; color: var(--muted); margin-top: 8px; font-variant-numeric: tabular-nums; }
     .archive-cta-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 12px; flex-wrap: wrap; }
-    .sc-play-all-btn { background: #fff; color: #000; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-    .sc-follow-btn { background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 600; }
-    .sc-follow-btn.following { background: rgba(255, 85, 0, 0.14); color: var(--accent); }
+    .sc-play-all-btn { background: #fff; color: #000; border-radius: 3px; padding: 8px 16px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
 
-    .artist-bio { font-size: 14px; line-height: 1.55; color: #d4d4d8; margin-bottom: 18px; white-space: pre-wrap; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px; }
-    .archive-section-title { font-size: 16px; font-weight: 700; margin: 20px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+    .artist-bio { font-size: 13px; line-height: 1.55; color: #d4d4d8; margin-bottom: 16px; white-space: pre-wrap; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; }
+    .archive-section-title { font-size: 15px; font-weight: 700; margin: 18px 0 10px; display: flex; align-items: center; justify-content: space-between; }
     .spotlight-card { width: 144px; flex-shrink: 0; text-align: left; }
-    .spotlight-cover { width: 144px; height: 144px; object-fit: cover; border-radius: 10px; background: #18181b; border: 1px solid var(--border); display: block; margin-bottom: 6px; }
+    .spotlight-cover { width: 144px; height: 144px; object-fit: cover; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); display: block; margin-bottom: 6px; }
     .spotlight-title { font-size: 13px; font-weight: 600; line-height: 1.25; }
-    .spotlight-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .archive-track-row { display: flex; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px; }
-    .archive-track-row.playing { border-color: rgba(255, 85, 0, 0.55); background: rgba(255, 85, 0, 0.08); }
-    .archive-thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; background: #18181b; flex-shrink: 0; }
+    .archive-track-row { display: flex; gap: 12px; align-items: center; padding: 9px 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 8px; }
+    .archive-track-row.playing { border-color: var(--accent); background: var(--accent-soft); }
+    .archive-thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; background: var(--surface-2); flex-shrink: 0; }
     .archive-row-main { flex: 1; min-width: 0; text-align: left; }
     .archive-row-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .archive-row-artist { display: inline-flex; align-items: center; font-size: 12px; color: var(--muted); margin-top: 1px; }
     .archive-row-meta { font-size: 11px; color: #8a8a94; margin-top: 3px; font-variant-numeric: tabular-nums; }
-    .archive-row-play { width: 38px; height: 38px; border-radius: 999px; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.16); display: grid; place-items: center; flex-shrink: 0; }
+    .archive-row-play { width: 34px; height: 34px; border-radius: 999px; background: var(--accent); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
 
-    .album-hero { display: flex; gap: 20px; align-items: flex-start; }
-    .album-cover-lg { width: 176px; height: 176px; border-radius: 12px; object-fit: cover; background: var(--surface); border: 1px solid var(--border); flex-shrink: 0; }
+    .album-hero { display: flex; gap: 20px; align-items: flex-start; padding-top: 18px; }
+    .album-cover-lg { width: 170px; height: 170px; border-radius: 4px; object-fit: cover; background: var(--surface); border: 1px solid var(--border); flex-shrink: 0; }
     .album-track-num { width: 26px; text-align: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .album-check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; }
+    .album-check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; }
     .album-check-item input { width: auto; }
 
+    /* Playbar inferior fija tipo SoundCloud Web */
     .dock-wrap {
-      position: fixed; left: 0; right: 0; bottom: 0; height: var(--dock-h); z-index: 40;
-      background: rgba(11, 11, 14, 0.96); backdrop-filter: blur(14px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 24px;
+      position: fixed; left: 0; right: 0; bottom: 0; height: var(--dock-h); z-index: 45;
+      background: var(--bg-header); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
     }
-    .dock-left { display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1; }
-    .dock-cover { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
-    .dock-center { display: flex; align-items: center; gap: 16px; }
-    .dock-right { display: flex; align-items: center; gap: 12px; flex: 1; justify-content: flex-end; }
-    .volume-slider { width: 110px; accent-color: var(--accent); cursor: pointer; }
+    .dock-inner {
+      width: 100%; max-width: 1240px; height: 100%; padding: 0 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .dock-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .dock-cover { width: 36px; height: 36px; border-radius: 2px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
+    .dock-center { display: flex; align-items: center; gap: 14px; }
+    .dock-right { display: flex; align-items: center; gap: 10px; flex: 1; justify-content: flex-end; }
+    .volume-slider { width: 96px; accent-color: var(--accent); cursor: pointer; }
+    .play-circle-white { width: 36px; height: 36px; border-radius: 999px; background: #fff; color: #000; display: grid; place-items: center; flex-shrink: 0; }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 20px; }
+    /* Modales */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.82); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .status-popover-card { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+    .status-popover-avatar { width: 84px; height: 84px; border-radius: 999px; object-fit: cover; border: 2px solid var(--accent); background: var(--surface-2); }
+    .status-release-box { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+    .status-release-cover { width: 58px; height: 58px; border-radius: 4px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
+    .status-popover-text { font-size: 13px; line-height: 1.4; color: #e4e4e7; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; width: 100%; }
 
-    .status-popover-card { width: 100%; max-width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
-    .status-popover-avatar { width: 88px; height: 88px; border-radius: 999px; object-fit: cover; border: 2px solid var(--accent); background: var(--surface-2); }
-    .status-release-box { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
-    .status-release-cover { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
-    .status-popover-text { font-size: 13px; line-height: 1.4; color: #e4e4e7; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; width: 100%; }
-
-    .tabs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 10px; }
-    .tab-btn { padding: 8px 6px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    .tabs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--bg); padding: 4px; border-radius: 6px; }
+    .tab-btn { padding: 8px 6px; border-radius: 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
     .tab-btn.active { background: var(--surface-2); color: #fff; }
     .tab-panel { display: none; flex-direction: column; gap: 10px; }
     .tab-panel.active { display: flex; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .modal-card label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
-    .modal-card input, .modal-card textarea, .modal-card select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+    .modal-card input, .modal-card textarea, .modal-card select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; }
     .check-row input { width: auto; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
-    .btn-primary { background: var(--accent); color: #fff; padding: 8px 15px; border-radius: 10px; font-size: 13px; font-weight: 600; }
-    .btn-secondary { background: var(--surface-2); padding: 8px 15px; border-radius: 10px; font-size: 13px; }
-    .queue-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); }
+    .btn-primary { background: var(--accent); color: #fff; padding: 8px 15px; border-radius: 4px; font-size: 13px; font-weight: 600; }
+    .btn-secondary { background: var(--surface-2); padding: 8px 15px; border-radius: 4px; font-size: 13px; }
+    .queue-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); }
     .queue-item.active { border-color: var(--accent); }
-    .queue-move { padding: 4px 9px; border-radius: 8px; background: var(--surface-2); font-size: 12px; }
+    .queue-move { padding: 4px 9px; border-radius: 4px; background: var(--surface-2); font-size: 12px; }
     .queue-del { color: #f87171; font-size: 12px; padding: 4px 8px; }
 
-    .cover-lightbox { position: fixed; inset: 0; z-index: 75; background: rgba(0, 0, 0, 0.92); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .cover-lightbox { position: fixed; inset: 0; z-index: 75; background: rgba(0,0,0,0.92); display: none; align-items: center; justify-content: center; padding: 24px; }
     .cover-lightbox.open { display: flex; }
-    .cover-lightbox img { max-width: 100%; max-height: 84vh; border-radius: 12px; object-fit: contain; border: 1px solid var(--border); }
-    .cover-lightbox-close { position: fixed; top: 20px; right: 24px; padding: 8px 16px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; }
+    .cover-lightbox img { max-width: 100%; max-height: 84vh; border-radius: 6px; object-fit: contain; border: 1px solid var(--border); }
+    .cover-lightbox-close { position: fixed; top: 20px; right: 24px; padding: 8px 16px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; }
 
-    .toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 80; background: var(--surface-2); border: 1px solid var(--border); padding: 9px 16px; border-radius: 999px; font-size: 12px; display: none; }
+    .toast { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 80; background: var(--surface-2); border: 1px solid var(--border); padding: 8px 16px; border-radius: 4px; font-size: 12px; display: none; }
     .toast.show { display: block; }
+
+    @media (max-width: 960px) {
+      .home-scroll { grid-template-columns: 1fr; }
+      .home-side-col { position: static; }
+      .sc-track-hero { grid-template-columns: 1fr; }
+      .sc-hero-cover { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+      .sc-two-cols { grid-template-columns: 1fr; }
+      .sc-artist-col-row { flex-direction: column; }
+      .sc-artist-side-card { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; }
+      .sc-artist-side-avatar { width: 58px; height: 58px; margin: 0; }
+    }
   </style>
 </head>
 <body>
+  <!-- Cabecera superior fija tipo SoundCloud Desktop (modo oscuro forzado) -->
+  <header class="sc-topbar">
+    <div class="sc-topbar-inner">
+      <button type="button" class="sc-logo-btn" id="topLogoBtn">SC 2021</button>
+      <button type="button" class="sc-nav-btn active" data-nav="inicio">Home</button>
+      <button type="button" class="sc-nav-btn" data-nav="artistas">Artists</button>
+      <button type="button" class="sc-nav-btn" data-nav="biblioteca">Library</button>
+      <input id="topSearchInput" class="sc-top-search" type="search" placeholder="Search tracks, artists, #tags..." />
+      <div class="sc-top-actions">
+        <button type="button" class="sc-top-btn accent" id="homeAddArtistBtn">+ Artist</button>
+        <button type="button" class="sc-top-btn" id="homeStudioBtn">Upload / Studio</button>
+        <button type="button" class="sc-top-btn" id="railOpenPlayerBtn">Stage</button>
+        <button type="button" class="sc-top-btn" id="railAccountBtn">Account</button>
+      </div>
+    </div>
+  </header>
+
   <div class="desktop-shell">
-    <aside class="side-rail">
-      <div class="rail-brand">
-        <span class="rail-wave" aria-hidden="true">
-          <i style="height:8px;"></i><i style="height:15px;"></i><i style="height:11px;"></i><i style="height:16px;"></i>
-        </span>
-        <span>SC 2021 Desktop</span>
-      </div>
-
-      <button class="rail-nav-btn active" data-nav="inicio" type="button">
-        <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v10h-4v-6h-4v6H6V11H3l9-8z"/></svg>
-        <span>Inicio</span>
-      </button>
-      <button class="rail-nav-btn" data-nav="artistas" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/></svg>
-        <span>Artistas</span>
-      </button>
-      <button class="rail-nav-btn" data-nav="buscar" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <span>Buscar</span>
-      </button>
-      <button class="rail-nav-btn" data-nav="biblioteca" type="button">
-        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M17 5l3 15"/></svg>
-        <span>Biblioteca</span>
-      </button>
-
-      <div class="rail-section-label">Archivo</div>
-      <button class="rail-action-btn" id="railOpenPlayerBtn" type="button"><span>Reproductor</span><span>Escenario</span></button>
-      <button class="rail-action-btn" id="railAddArtistBtn" type="button"><span>+ Nuevo artista</span><span>Perfil</span></button>
-      <button class="rail-action-btn" id="railStudioBtn" type="button"><span>Personalizar</span><span>Pista / JSON</span></button>
-      <button class="rail-action-btn" id="railQueueBtn" type="button"><span>Cola de reproducción</span><span>Lista</span></button>
-
-      <div class="rail-account-card">
-        <div style="font-size:11px;color:var(--muted);">Cuenta activa</div>
-        <div id="railAccountName" style="font-size:14px;font-weight:700;">Archivo local</div>
-        <button type="button" class="btn-secondary" id="railAccountBtn" style="width:100%;margin-top:2px;">Cambiar cuenta</button>
-      </div>
-    </aside>
-
     <main class="main-stage">
+      <!-- HOME -->
       <section class="home-view" id="homeView">
-        <header class="home-top">
-          <h1 id="homeBrandTitle" style="font-size:20px;font-weight:800;">Inicio</h1>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button class="ghost-btn" id="homeAddArtistBtn" type="button">+ Artista</button>
-            <button class="ghost-btn" id="homeStudioBtn" type="button">Personalizar</button>
-          </div>
-        </header>
         <div class="home-scroll">
-          <div class="home-section-title">
-            <span>Artistas</span>
-            <button type="button" class="section-link-btn" id="homeOpenArtistsTabBtn">Ver todos</button>
+          <div class="home-main-col">
+            <div class="home-section-title">
+              <span id="homeBrandTitle">Stream</span>
+              <button type="button" class="section-link-btn" id="homeOpenArtistsTabBtn">Ver todos</button>
+            </div>
+            <div class="home-artists-strip" id="homeArtistsStrip"></div>
+
+            <div class="home-section-title"><span>Spotlight / Recientes</span></div>
+            <div class="home-cards-strip" id="homeCardsStrip"></div>
+
+            <div class="home-section-title"><span>Álbumes del archivo</span></div>
+            <div class="home-cards-strip" id="homeAlbumsStrip"></div>
+
+            <div class="home-section-title"><span>Feed del archivo</span></div>
+            <div id="homeFeedList"></div>
           </div>
-          <div class="home-artists-strip" id="homeArtistsStrip"></div>
-          <div class="home-section-title"><span>Spotlight / Recientes</span></div>
-          <div class="home-cards-strip" id="homeCardsStrip"></div>
-          <div class="home-section-title"><span>Álbumes del archivo</span></div>
-          <div class="home-cards-strip" id="homeAlbumsStrip"></div>
-          <div class="home-section-title"><span>Feed del archivo</span></div>
-          <div id="homeFeedList"></div>
+
+          <aside class="home-side-col">
+            <div class="side-box">
+              <div class="side-box-title">Archivo local</div>
+              <div class="side-stat-grid">
+                <div><div class="side-stat-val" id="statTracksCount">0</div><div class="side-stat-lbl">Pistas</div></div>
+                <div><div class="side-stat-val" id="statArtistsCount">0</div><div class="side-stat-lbl">Artistas</div></div>
+                <div><div class="side-stat-val" id="statAlbumsCount">0</div><div class="side-stat-lbl">Álbumes</div></div>
+              </div>
+            </div>
+            <div class="side-box">
+              <div class="side-box-title">Cuenta activa</div>
+              <div id="railAccountName" style="font-size:14px;font-weight:700;margin-bottom:8px;">Archivo local</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="ghost-btn" id="railQueueBtn">Cola</button>
+                <button type="button" class="ghost-btn" id="railStudioBtn">Personalizar</button>
+                <button type="button" class="ghost-btn" id="railAddArtistBtn">+ Artista</button>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
+      <!-- PESTAÑAS (Artists / Search / Library) -->
       <section class="tab-view" id="tabView">
         <header class="tab-top">
-          <h2 id="tabViewTitle" style="font-size:20px;font-weight:800;"></h2>
+          <h2 id="tabViewTitle" style="font-size:18px;font-weight:800;"></h2>
           <div style="display:flex;gap:8px;align-items:center;">
             <button type="button" class="ghost-btn" id="tabAddArtistBtn" style="display:none;">+ Artista</button>
             <button type="button" class="ghost-btn" id="tabOpenStudioBtn">Personalizar</button>
@@ -410,6 +488,7 @@
         </div>
       </section>
 
+      <!-- ESCENARIO REPRODUCTOR -->
       <section class="player-view" id="playerView">
         <div class="stage-wrap" id="dropZone">
           <img id="bgImage" class="stage-media" alt="Fondo" />
@@ -420,7 +499,7 @@
         <header class="top-bar">
           <div style="display:flex;gap:10px;align-items:center;">
             <button class="ghost-btn" id="minimizePlayerBtn" type="button">← Volver</button>
-            <button class="story-pill-btn" id="openBehindBtn" type="button"><span>|||</span><span>Sobre esta pista</span></button>
+            <button class="story-pill-btn" id="openBehindBtn" type="button"><span>|||</span><span>Vista Desktop (Onda)</span></button>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <button class="ghost-btn" id="openStudioBtn" type="button">Personalizar</button>
@@ -429,7 +508,7 @@
 
         <div class="center-transport">
           <button class="skip-circle" id="prevTrackBtn" type="button" aria-label="Anterior"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
-          <button class="play-circle-center" id="mainPlayBtn" type="button" aria-label="Reproducir o pausar"><svg id="mainPlayIcon" class="icon-svg-fill" style="width:30px;height:30px;margin-left:3px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
+          <button class="play-circle-center" id="mainPlayBtn" type="button" aria-label="Reproducir o pausar"><svg id="mainPlayIcon" class="icon-svg-fill" style="width:28px;height:28px;margin-left:3px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
           <button class="skip-circle" id="nextTrackBtn" type="button" aria-label="Siguiente"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
         </div>
 
@@ -460,48 +539,104 @@
         </section>
       </section>
 
+      <!-- VISTA DE PISTA ESTILO CAPTURA 2019/2021 (MODO OSCURO FORZADO) -->
       <section class="behind-view" id="behindView">
         <div class="behind-top">
-          <button id="backFromBehindBtn" type="button" class="ghost-btn">← Volver</button>
+          <button id="backFromBehindBtn" type="button" class="ghost-btn">← Escenario</button>
           <div class="behind-top-right">
             <button class="ghost-btn" id="behindOpenArtistBtn" type="button">Ver artista</button>
           </div>
         </div>
         <div class="behind-scroll">
-          <div class="behind-header">
-            <img id="behindCover" class="behind-cover" alt="Portada" title="Clic para ampliar" />
-            <div class="behind-meta">
-              <h1 id="behindTitle"></h1>
-              <div class="artist" id="behindArtist"></div>
-              <div class="stats"><span id="behindStatsText">0 · 0:00 · 2021</span></div>
+          <div class="behind-inner">
+            <div class="sc-track-hero">
+              <div style="display:flex;flex-direction:column;justify-content:space-between;min-width:0;">
+                <div class="sc-hero-top">
+                  <div class="sc-hero-left">
+                    <button class="sc-play-orange" id="behindPlayBtn" type="button" aria-label="Reproducir">
+                      <svg id="behindPlayIcon" class="icon-svg-fill" style="width:22px;height:22px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg>
+                    </button>
+                    <div style="min-width:0;">
+                      <button type="button" class="sc-hero-artist-pill" id="behindArtist"></button>
+                      <div class="sc-hero-title-pill" id="behindTitle"></div>
+                    </div>
+                  </div>
+                  <div class="sc-hero-right-meta">
+                    <div class="sc-hero-date" id="behindDateLabel">2021</div>
+                    <div class="sc-hero-genre-pill" id="behindGenrePill" style="display:none;"></div>
+                  </div>
+                </div>
+
+                <div class="sc-hero-wave-wrap" id="heroWaveBox">
+                  <canvas id="heroWaveCanvas" class="sc-hero-wave-canvas"></canvas>
+                  <div class="sc-hero-pins" id="heroWavePins"></div>
+                </div>
+              </div>
+
+              <img id="behindCover" class="sc-hero-cover" alt="Portada" title="Clic para ampliar" />
             </div>
-          </div>
-          <div class="behind-actions">
-            <div class="behind-icons">
-              <button class="metric-btn" id="behindLikeBtn" type="button"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="behindLikeCount">0</span></button>
-              <button class="metric-btn" id="repostBtn" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span id="repostCount">0</span></button>
-              <button class="metric-btn" id="behindCommentBtn" type="button"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="behindCommentCount">0</span></button>
-              <button class="metric-btn" id="saveBtn" type="button">Guardar</button>
+
+            <form class="sc-comment-bar" id="heroCommentForm">
+              <img id="heroCommentAvatar" class="sc-comment-avatar" alt="" />
+              <input id="heroCommentInput" class="sc-comment-input" type="text" placeholder="Write a comment at current timestamp..." autocomplete="off" />
+              <button type="submit" class="btn-primary">Comentar</button>
+            </form>
+
+            <div class="sc-action-metrics-row">
+              <div class="sc-action-btns">
+                <button class="sc-act-btn" id="behindLikeBtn" type="button">♥ Like</button>
+                <button class="sc-act-btn" id="repostBtn" type="button">↻ Repost</button>
+                <button class="sc-act-btn" id="heroShareBtn" type="button">Share</button>
+                <button class="sc-act-btn" id="saveBtn" type="button">Guardar</button>
+                <button class="sc-act-btn" id="heroMoreBtn" type="button">••• More</button>
+              </div>
+              <div class="sc-metrics-right">
+                <span>▶ <strong id="behindPlaysCount">0</strong></span>
+                <span>♥ <strong id="behindLikeCount">0</strong></span>
+                <span>↻ <strong id="repostCount">0</strong></span>
+                <span>💬 <strong id="behindCommentCount">0</strong></span>
+              </div>
             </div>
-            <button class="play-circle-white" id="behindPlayBtn" type="button"><svg id="behindPlayIcon" class="icon-svg-fill" style="width:20px;height:20px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
-          </div>
-          <div class="desc-box" id="behindDescBox" style="display:none;">
-            <div id="behindDesc" class="desc-text clamped"></div>
-            <button id="toggleDescBtn" class="link-btn" type="button" style="display:none;"><span id="toggleDescLabel">Mostrar más</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
-          </div>
-          <div class="tags-row" id="behindTags"></div>
-          <div class="archive-section-title"><span>Comentarios</span></div>
-          <div id="behindCommentsList"></div>
-          <div class="artist-card">
-            <button class="artist-left" id="openArtistBtn" type="button">
-              <img id="behindAvatar" class="avatar" alt="Avatar" />
-              <div><div class="artist-name" id="behindArtistCardName"></div><div class="artist-sub" id="behindSub"></div></div>
-            </button>
-            <button class="sc-follow-btn" id="behindFollowBtn" type="button">Seguir</button>
+
+            <div class="sc-two-cols">
+              <div class="sc-artist-col-row">
+                <div class="sc-artist-side-card">
+                  <button type="button" id="openArtistBtn" style="width:100%;">
+                    <img id="behindAvatar" class="sc-artist-side-avatar" alt="Avatar" />
+                    <div class="sc-artist-side-name" id="behindArtistCardName"></div>
+                  </button>
+                  <div class="sc-artist-side-stats" id="behindSub"></div>
+                  <button class="sc-follow-btn" id="behindFollowBtn" type="button">Follow</button>
+                </div>
+
+                <div class="sc-track-body-col">
+                  <div class="desc-box" id="behindDescBox" style="display:none;">
+                    <div id="behindDesc" class="desc-text clamped"></div>
+                    <button id="toggleDescBtn" class="link-btn" type="button" style="display:none;"><span id="toggleDescLabel">Mostrar más</span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+                  </div>
+                  <div class="tags-row" id="behindTags"></div>
+                  <div class="archive-section-title"><span id="behindStatsText">Comentarios</span></div>
+                  <div id="behindCommentsList"></div>
+                </div>
+              </div>
+
+              <aside>
+                <div class="sc-right-rail-card">
+                  <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Archivo Desktop Dark</div>
+                  <div style="font-size:12px;color:var(--muted);line-height:1.45;">Modo oscuro forzado, ondas con marcas de tiempo y almacenamiento local en IndexedDB.</div>
+                  <button type="button" class="sc-pro-cta" id="heroOpenStudioBtn">Editar pista / JSON</button>
+                </div>
+                <div class="sc-right-rail-card">
+                  <div class="side-box-title">Siguiente en cola</div>
+                  <div id="heroRelatedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+              </aside>
+            </div>
           </div>
         </div>
       </section>
 
+      <!-- PERFIL ARTISTA -->
       <section class="artist-view" id="artistView">
         <div class="behind-top">
           <button id="backFromArtistBtn" type="button" class="ghost-btn">← Volver</button>
@@ -544,6 +679,7 @@
         </div>
       </section>
 
+      <!-- ÁLBUM -->
       <section class="album-view" id="albumView">
         <div class="behind-top">
           <button id="backFromAlbumBtn" type="button" class="ghost-btn">← Volver</button>
@@ -551,24 +687,27 @@
           <button id="albumEditBtn" type="button" class="ghost-btn" style="color:var(--accent);">Editar</button>
         </div>
         <div class="behind-scroll">
-          <div class="album-hero">
-            <img id="albumViewCover" class="album-cover-lg" alt="Portada del álbum" />
-            <div>
-              <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">Álbum</div>
-              <h1 id="albumViewTitle" style="font-size:24px;font-weight:800;margin:4px 0;"></h1>
-              <div id="albumViewArtist" style="font-size:15px;color:var(--muted);"></div>
-              <div id="albumViewMeta" style="font-size:13px;color:#8a8a94;margin-top:6px;"></div>
+          <div class="behind-inner">
+            <div class="album-hero">
+              <img id="albumViewCover" class="album-cover-lg" alt="Portada del álbum" />
+              <div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent);font-weight:700;">Álbum</div>
+                <h1 id="albumViewTitle" style="font-size:24px;font-weight:800;margin:4px 0;"></h1>
+                <div id="albumViewArtist" style="font-size:15px;color:var(--muted);"></div>
+                <div id="albumViewMeta" style="font-size:13px;color:#8a8a94;margin-top:6px;"></div>
+              </div>
             </div>
+            <div class="archive-cta-row" style="margin-top:18px;">
+              <button id="albumPlayAllBtn" class="sc-play-all-btn" type="button">Reproducir álbum</button>
+            </div>
+            <p id="albumViewBio" class="artist-bio"></p>
+            <div class="archive-section-title"><span>Tracklist</span></div>
+            <div id="albumTracklist"></div>
           </div>
-          <div class="archive-cta-row" style="margin-top:18px;">
-            <button id="albumPlayAllBtn" class="sc-play-all-btn" type="button">Reproducir álbum</button>
-          </div>
-          <p id="albumViewBio" class="artist-bio"></p>
-          <div class="archive-section-title"><span>Tracklist</span></div>
-          <div id="albumTracklist"></div>
         </div>
       </section>
 
+      <!-- COLA -->
       <section class="album-view" id="queueView" style="z-index:45;">
         <div class="behind-top">
           <div style="display:flex;align-items:center;gap:12px;">
@@ -576,51 +715,58 @@
             <span style="font-size:17px;font-weight:700;">A continuación</span>
           </div>
           <div class="behind-top-right">
-            <button class="queue-icon-btn" id="shuffleBtn" type="button" title="Aleatorio">🔀</button>
-            <button class="queue-icon-btn" id="repeatBtn" type="button" title="Repetir">🔁</button>
+            <button class="ghost-btn" id="shuffleBtn" type="button" title="Aleatorio">🔀</button>
+            <button class="ghost-btn" id="repeatBtn" type="button" title="Repetir">🔁</button>
           </div>
         </div>
         <div class="behind-scroll">
-          <div class="archive-section-title"><span>Reproduciendo ahora</span></div>
-          <div id="queueCurrentBox" class="queue-item active" style="margin-bottom:16px;"></div>
-          <div class="archive-section-title">
-            <span>Cola</span>
-            <button type="button" class="ghost-btn" id="queueManageBtn">Subir / JSON</button>
+          <div class="behind-inner">
+            <div class="archive-section-title"><span>Reproduciendo ahora</span></div>
+            <div id="queueCurrentBox" class="queue-item active" style="margin-bottom:16px;"></div>
+            <div class="archive-section-title">
+              <span>Cola</span>
+              <button type="button" class="ghost-btn" id="queueManageBtn">Subir / JSON</button>
+            </div>
+            <div id="queueViewList" style="display:flex;flex-direction:column;gap:8px;"></div>
           </div>
-          <div id="queueViewList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
       </section>
     </main>
   </div>
 
+  <!-- MODALES -->
   <div class="modal-backdrop" id="activityModal">
     <div class="status-popover-card" id="activityModalCard"></div>
   </div>
 
+  <!-- PLAYBAR INFERIOR FIJA -->
   <footer class="dock-wrap">
-    <div class="dock-left">
-      <img id="miniCover" class="dock-cover" alt="" />
-      <button class="artist-left" id="miniExpandBtn" type="button">
-        <div>
-          <div class="archive-row-title" id="miniTitle">Sin pista seleccionada</div>
-          <div class="mini-artist" id="miniArtist" style="font-size:12px;color:var(--muted);">Abre Personalizar para subir audio</div>
-        </div>
-      </button>
-    </div>
+    <div class="dock-inner">
+      <div class="dock-left">
+        <img id="miniCover" class="dock-cover" alt="" />
+        <button class="artist-left" id="miniExpandBtn" type="button" style="text-align:left;min-width:0;">
+          <div>
+            <div class="archive-row-title" id="miniTitle">Sin pista seleccionada</div>
+            <div class="mini-artist" id="miniArtist" style="font-size:11px;color:var(--muted);">Abre Personalizar para subir audio</div>
+          </div>
+        </button>
+      </div>
 
-    <div class="dock-center">
-      <button id="miniPrevBtn" type="button" aria-label="Anterior"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
-      <button id="miniPlayBtn" class="play-circle-white" style="width:42px;height:42px;" type="button" aria-label="Reproducir o pausar"><svg id="miniPlayIcon" class="icon-svg-fill" style="width:18px;height:18px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
-      <button id="miniNextBtn" type="button" aria-label="Siguiente"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
-    </div>
+      <div class="dock-center">
+        <button id="miniPrevBtn" type="button" aria-label="Anterior"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+        <button id="miniPlayBtn" class="play-circle-white" type="button" aria-label="Reproducir o pausar"><svg id="miniPlayIcon" class="icon-svg-fill" style="width:16px;height:16px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
+        <button id="miniNextBtn" type="button" aria-label="Siguiente"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+      </div>
 
-    <div class="dock-right">
-      <button id="miniLikeBtn" type="button" style="color:var(--accent);" aria-label="Me gusta"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
-      <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volumen" />
-      <button id="miniQueueBtn" class="ghost-btn" type="button">Cola</button>
+      <div class="dock-right">
+        <button id="miniLikeBtn" type="button" style="color:var(--accent);" aria-label="Me gusta"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+        <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volumen" />
+        <button id="miniQueueBtn" class="ghost-btn" type="button">Cola</button>
+      </div>
     </div>
   </footer>
 
+  <!-- MODAL NUEVO ARTISTA -->
   <div class="modal-backdrop" id="newArtistModal">
     <form class="modal-card" id="newArtistForm">
       <div style="display:flex;align-items:center;justify-content:space-between;"><h3 style="font-size:16px;">Añadir artista</h3><button type="button" id="closeNewArtistBtn" style="font-size:13px;color:var(--muted);">Cerrar</button></div>
@@ -635,6 +781,7 @@
     </form>
   </div>
 
+  <!-- MODAL STUDIO -->
   <div class="modal-backdrop" id="studioModal">
     <form class="modal-card" id="studioForm">
       <div style="display:flex;align-items:center;justify-content:space-between;"><h3 style="font-size:16px;">Personalizar</h3><button type="button" id="closeStudioBtn" style="font-size:13px;color:var(--muted);">Cerrar</button></div>
@@ -656,7 +803,7 @@
         <label>Descripción (usa @handle para mencionar)</label><textarea name="description" rows="4"></textarea>
         <label>Cover (URL o archivo)</label><input name="coverUrl" /><input type="file" id="coverFile" accept="image/*" />
         <label>Fondo principal (URL o archivo)</label><input name="bgUrl" /><input type="file" id="bgFile" accept="image/*,video/*" />
-        <label>Audio (URL directa o archivo)</label><input name="audioUrl" /><input type="file" id="trackAudioFile" accept=".mp3,.wav,.ogg,audio/*" />
+        <label>Audio (URL directa o archivo)</label><input name="audioUrl" /><input type="file" id="trackAudioFile" accept=".mp3,.wav,.ogg,.m4a,audio/*" />
         <div id="trackAudioStatus" style="font-size:12px;color:var(--muted);"></div>
         <label>Tags (separados por coma)</label><input name="tagsText" />
       </div>
@@ -684,7 +831,7 @@
         <select id="uploadArtistSelect"></select>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <label class="btn-secondary" for="studioAudioFiles" style="cursor:pointer;">Subir varias canciones</label>
-          <input id="studioAudioFiles" type="file" accept=".mp3,.wav,.ogg,audio/*" multiple hidden />
+          <input id="studioAudioFiles" type="file" accept=".mp3,.wav,.ogg,.m4a,audio/*" multiple hidden />
           <button class="btn-secondary" type="button" id="studioAddEmptyBtn">+ Pista vacía</button>
           <button class="btn-secondary" type="button" id="cleanCacheBtn">Limpiar caché</button>
           <button class="btn-secondary" type="button" id="exportJsonBtn">Exportar JSON</button>
@@ -730,7 +877,7 @@
     let currentIdx = -1, activeArtistKey = "", activeAlbumId = "", editingProfileKey = "", editingAlbumId = "";
     let activeHubTab = "artists", isPlaying = false, isSaved = false, shuffleOn = false, repeatMode = "none";
     let zoomLevel = 1.25, currentTime = 0, activeNav = "inicio", isPlayerExpanded = false, searchQuery = "";
-    let pendingTrackAudioFile = null, waveW = 0, waveH = 0, waveRefH = 0, isScrubbing = false;
+    let pendingTrackAudioFile = null, waveW = 0, waveH = 0, waveRefH = 0, isScrubbing = false, isHeroScrubbing = false;
 
     const audioEl = new Audio();
     audioEl.volume = 0.85;
@@ -743,7 +890,7 @@
     const escapeHtml = (str) => String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     const verifiedBadgeHtml = (v) => v ? '<span class="verified-badge" title="Verificado"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>' : "";
     const cleanTag = (v) => v.replace(/^#+/, "").trim();
-    const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%23121216'/%3E%3C/svg%3E";
+    const fallbackImg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%2318181c'/%3E%3C/svg%3E";
     const createAudioId = (seed = "") => `tr_${Date.now()}_${seed}_${Math.random().toString(36).slice(2, 7)}`;
     const storageKeyForAccount = (id) => `sc_2021_archive_state_${id || "default"}`;
     const currentTrack = () => currentIdx >= 0 && currentIdx < tracks.length ? tracks[currentIdx] : null;
@@ -840,10 +987,7 @@
       const prof = ensureArtistProfile(canonicalKey);
       const list = getArtistActivityList(canonicalKey);
       const item = list[0];
-      if (!item) {
-        toast("Este perfil no tiene actividad de subida disponible");
-        return;
-      }
+      if (!item) { toast("Este perfil no tiene actividad de subida disponible"); return; }
       const al = item.type === "album" ? albums.find((a) => a.id === item.targetId && resolveArtistKey(a.artist) === canonicalKey) : null;
       const tr = item.type === "track" && item.targetIndex >= 0 && tracks[item.targetIndex] && resolveArtistKey(tracks[item.targetIndex].artist) === canonicalKey ? tracks[item.targetIndex] : null;
       const cover = (al && al.cover) || (tr && (tr.cover || tr.bg)) || "";
@@ -935,11 +1079,12 @@
       if (id) $(id).classList.add("open");
       isPlayerExpanded = id === "playerView";
       if (isPlayerExpanded) { waveW = 0; drawWave(); }
+      if (id === "behindView") drawHeroWave();
     }
 
     function switchNav(tab) {
       activeNav = tab;
-      document.querySelectorAll(".rail-nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === tab));
+      document.querySelectorAll(".sc-nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.nav === tab));
       showStageOverlay(null);
       if (tab === "inicio") { $("tabView").classList.remove("open"); renderHomeFeed(); }
       else { $("tabView").classList.add("open"); renderTabView(); }
@@ -976,8 +1121,39 @@
     }
 
     function ensureWaveSizes() {
-      const c = $("waveCanvas"), r = $("waveRefCanvas"), nw = c.clientWidth || 640, nh = c.clientHeight || 56, nrh = r.clientHeight || 22;
+      const c = $("waveCanvas"), r = $("waveRefCanvas"), nw = c.clientWidth || 640, nh = c.clientHeight || 54, nrh = r.clientHeight || 22;
       if (nw !== waveW || nh !== waveH || nrh !== waveRefH) { waveW = c.width = r.width = nw; waveH = c.height = nh; waveRefH = r.height = nrh; }
+    }
+
+    function drawHeroWave() {
+      const canvas = $("heroWaveCanvas");
+      if (!canvas || !$("behindView").classList.contains("open")) return;
+      const w = canvas.clientWidth || 680, h = canvas.clientHeight || 96;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+      const t = currentTrack(), dur = t ? (audioEl.duration && isFinite(audioEl.duration) ? audioEl.duration : t.duration) : 0;
+      const ratio = dur > 0 ? Math.min(1, currentTime / dur) : 0;
+      const bars = 150, gap = w / bars;
+      for (let i = 0; i < bars; i++) {
+        const amp = (0.22 + 0.78 * Math.abs(Math.sin(i * 0.39 + Math.max(0, currentIdx) * 1.9))) * (h * 0.72);
+        const x = i * gap;
+        const active = (i / bars) <= ratio;
+        ctx.fillStyle = active ? "#ff5500" : "rgba(255,255,255,0.68)";
+        ctx.fillRect(x, h * 0.74 - amp, Math.max(2, gap * 0.65), amp);
+        ctx.fillStyle = active ? "rgba(255,85,0,0.28)" : "rgba(255,255,255,0.16)";
+        ctx.fillRect(x, h * 0.75, Math.max(2, gap * 0.65), amp * 0.28);
+      }
+      const pins = $("heroWavePins");
+      pins.innerHTML = "";
+      (t && t.comments || []).slice(-8).forEach((c) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "sc-pin-chip";
+        chip.textContent = `${fmtTime(c.time)} · ${c.text.slice(0, 18)}`;
+        chip.onclick = () => { currentTime = c.time || 0; if (t.audioUrl) audioEl.currentTime = currentTime; drawHeroWave(); drawWave(); };
+        pins.appendChild(chip);
+      });
     }
 
     function drawWave() {
@@ -985,6 +1161,7 @@
       const tx = (0.5 - ratio) * Math.min(14, Math.max(4, (zoomLevel - 1) * 32));
       const transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scale(${zoomLevel})`;
       $("bgImage").style.transform = transform; $("bgVideo").style.transform = transform;
+      drawHeroWave();
       if (!isPlayerExpanded) return;
       ensureWaveSizes();
       const ctx = $("waveCanvas").getContext("2d");
@@ -1007,7 +1184,7 @@
         const idx = tracks.indexOf(tr), active = idx === currentIdx && isPlaying, prof = ensureArtistProfile(tr.artist);
         const row = document.createElement("div"); row.className = `archive-track-row ${active ? "playing" : ""}`;
         row.innerHTML = `<img class="archive-thumb" src="${escapeHtml(tr.cover || tr.bg || fallbackImg)}" alt="" /><button class="archive-row-main" type="button"><div class="archive-row-title">${escapeHtml(tr.title || "Sin título")}</div><div class="archive-row-artist">${escapeHtml(prof.name || tr.artist || "")}${verifiedBadgeHtml(prof.verified)}</div><div class="archive-row-meta">▶ ${fmtCount(tr.plays)} · ${fmtTime(tr.duration)} · ${escapeHtml(tr.releaseDate || "2021")}${tr.genre ? ` · ${escapeHtml(tr.genre)}` : ""}</div></button><button class="archive-row-play" type="button">${active ? "❚❚" : "▶"}</button>`;
-        row.children[1].onclick = () => { selectTrack(idx, true); showStageOverlay("playerView"); };
+        row.children[1].onclick = () => { selectTrack(idx, false); showStageOverlay("behindView"); };
         row.children[2].onclick = () => { if (idx === currentIdx) togglePlay(); else selectTrack(idx, true); };
         container.appendChild(row);
       });
@@ -1035,7 +1212,7 @@
       list.forEach((tr, pos) => {
         const idx = tracks.indexOf(tr), row = document.createElement("div"); row.className = "archive-track-row";
         row.innerHTML = `<span class="album-track-num">${pos + 1}</span><button class="archive-row-main" type="button"><div class="archive-row-title">${escapeHtml(tr.title || "")}</div><div class="archive-row-meta">${fmtTime(tr.duration)}</div></button><button class="archive-row-play" type="button">▶</button>`;
-        row.children[1].onclick = () => { selectTrack(idx, true); showStageOverlay("playerView"); };
+        row.children[1].onclick = () => { selectTrack(idx, true); showStageOverlay("behindView"); };
         row.children[2].onclick = () => selectTrack(idx, true);
         box.appendChild(row);
       });
@@ -1045,7 +1222,10 @@
     function renderHomeFeed() {
       const acc = accounts[activeAccountId];
       $("railAccountName").textContent = (acc && acc.displayName) || "Archivo local";
-      $("homeBrandTitle").textContent = activeAccountId !== "default" && acc ? `Inicio · ${acc.displayName}` : "Inicio";
+      $("homeBrandTitle").textContent = activeAccountId !== "default" && acc ? `Stream · ${acc.displayName}` : "Stream";
+      $("statTracksCount").textContent = String(tracks.length);
+      $("statArtistsCount").textContent = String(getArtistKeys().length);
+      $("statAlbumsCount").textContent = String(albums.length);
       const strip = $("homeArtistsStrip"), keys = getArtistKeys(); strip.innerHTML = "";
       keys.forEach((key) => {
         const p = artistProfiles[key], hasAct = getArtistActivityList(key).length > 0;
@@ -1062,7 +1242,7 @@
       recent.forEach((tr) => {
         const idx = tracks.indexOf(tr), c = document.createElement("button"); c.type = "button"; c.className = "home-card";
         c.innerHTML = `<img class="home-card-cover" src="${escapeHtml(tr.cover || tr.bg || fallbackImg)}" alt="" /><div class="home-card-title">${escapeHtml(tr.title || "Sin título")}</div><div class="home-card-sub">${escapeHtml(tr.artist || "Artista")}</div>`;
-        c.onclick = () => { selectTrack(idx, true); showStageOverlay("playerView"); };
+        c.onclick = () => { selectTrack(idx, false); showStageOverlay("behindView"); };
         cards.appendChild(c);
       });
       renderAlbumCards($("homeAlbumsStrip"), albums);
@@ -1078,7 +1258,7 @@
       const q = searchQuery.trim().toLowerCase();
 
       if (isHub) {
-        $("tabViewTitle").textContent = "Artistas";
+        $("tabViewTitle").textContent = "Artists";
         if (activeHubTab === "artists") {
           const grid = document.createElement("div"); grid.className = "artist-directory-grid";
           getArtistKeys().filter((k) => `${artistProfiles[k].name || k} ${artistProfiles[k].subtitle || ""}`.toLowerCase().includes(q)).forEach((k) => {
@@ -1098,12 +1278,12 @@
           body.appendChild(grid);
         }
       } else if (activeNav === "buscar") {
-        $("tabViewTitle").textContent = "Buscar";
+        $("tabViewTitle").textContent = "Search";
         const box = document.createElement("div");
         renderTrackRows(box, tracks.filter((tr) => `${tr.title} ${tr.artist} ${tr.genre} ${(tr.tags || []).join(" ")}`.toLowerCase().includes(q)));
         body.appendChild(box);
       } else {
-        $("tabViewTitle").textContent = "Biblioteca";
+        $("tabViewTitle").textContent = "Library";
         const box = document.createElement("div");
         renderTrackRows(box, tracks.filter((tr) => tr.liked));
         body.appendChild(box);
@@ -1130,7 +1310,7 @@
       $("followArtistBtn").textContent = p.following ? "Siguiendo" : "Seguir";
       const pinned = list.filter((tr) => tr.spotlight), spot = $("spotlightList"); spot.innerHTML = "";
       $("spotlightSection").style.display = pinned.length ? "block" : "none";
-      pinned.forEach((tr) => { const c = document.createElement("button"); c.type = "button"; c.className = "spotlight-card"; c.innerHTML = `<img class="spotlight-cover" src="${escapeHtml(tr.cover || fallbackImg)}" alt="" /><div class="spotlight-title">${escapeHtml(tr.title)}</div>`; c.onclick = () => { selectTrack(tracks.indexOf(tr), true); showStageOverlay("playerView"); }; spot.appendChild(c); });
+      pinned.forEach((tr) => { const c = document.createElement("button"); c.type = "button"; c.className = "spotlight-card"; c.innerHTML = `<img class="spotlight-cover" src="${escapeHtml(tr.cover || fallbackImg)}" alt="" /><div class="spotlight-title">${escapeHtml(tr.title)}</div>`; c.onclick = () => { selectTrack(tracks.indexOf(tr), true); showStageOverlay("behindView"); }; spot.appendChild(c); });
       renderTrackRows($("popularTracksList"), [...list].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 4));
       renderTrackRows($("artistTracksList"), list);
       const aList = albums.filter((al) => resolveArtistKey(al.artist) === activeArtistKey);
@@ -1162,17 +1342,28 @@
       const bg = t ? t.bg : "";
       if (bg && /\.(mp4|webm|mov)(\?|$)/i.test(bg)) { $("bgImage").style.display = "none"; $("bgVideo").style.display = "block"; if ($("bgVideo").src !== bg) { $("bgVideo").src = bg; $("bgVideo").play().catch(() => {}); } }
       else { $("bgVideo").style.display = "none"; $("bgImage").style.display = "block"; $("bgImage").src = bg || fallbackImg; }
+
       $("behindCover").src = (t && (t.cover || t.bg)) || fallbackImg;
       $("behindAvatar").src = p.avatar || fallbackImg;
-      $("behindTitle").textContent = t ? t.title : "";
-      $("behindArtist").textContent = p.name || (t ? t.artist : "");
+      $("heroCommentAvatar").src = p.avatar || fallbackImg;
+      $("behindTitle").textContent = t ? (t.title || "Sin título") : "Sin pista";
+      $("behindArtist").innerHTML = t && t.artist ? `${escapeHtml(p.name || t.artist)}${verifiedBadgeHtml(p.verified)}` : "Artista";
+      $("behindDateLabel").textContent = t ? (t.releaseDate || "2021") : "2021";
+      const genrePill = $("behindGenrePill");
+      if (t && t.genre) { genrePill.textContent = `# ${t.genre}`; genrePill.style.display = "inline-block"; } else genrePill.style.display = "none";
+
       $("behindArtistCardName").innerHTML = `${escapeHtml(p.name)}${verifiedBadgeHtml(p.verified)}`;
-      $("behindSub").textContent = p.subtitle || "";
-      $("behindStatsText").textContent = t ? `${fmtCount(t.plays)} · ${fmtTime(t.duration)} · ${t.releaseDate || "2021"}${t.genre ? ` · ${t.genre}` : ""}` : "0 · 0:00 · 2021";
+      $("behindSub").textContent = `${fmtCount(p.followers)} followers`;
+      $("behindFollowBtn").classList.toggle("following", Boolean(p.following));
+      $("behindFollowBtn").textContent = p.following ? "Following" : "Follow";
+
+      $("behindPlaysCount").textContent = t ? fmtCount(t.plays) : "0";
       $("behindLikeCount").textContent = t ? fmtCount(t.likes) : "0";
       $("behindLikeBtn").classList.toggle("liked", Boolean(t && t.liked));
       $("repostCount").textContent = t ? fmtCount(t.reposts) : "0";
       $("behindCommentCount").textContent = t ? fmtCount(t.comments.length) : "0";
+      $("behindStatsText").textContent = `${t ? t.comments.length : 0} comments`;
+
       const rawDesc = (t && t.description) || "";
       renderDescriptionWithMentions($("behindDesc"), rawDesc);
       syncDescriptionClampState(rawDesc);
@@ -1180,6 +1371,16 @@
       (t && Array.isArray(t.tags) ? t.tags : []).forEach((tag) => { const s = document.createElement("span"); s.className = "tag-chip"; s.textContent = `#${cleanTag(tag)}`; tags.appendChild(s); });
       const cBox = $("behindCommentsList"); cBox.innerHTML = "";
       (t && t.comments || []).forEach((c) => { const row = document.createElement("div"); row.className = "comment-item"; row.innerHTML = `<span><span class="comment-ts">${fmtTime(c.time)}</span>${escapeHtml(c.text)}</span>`; cBox.appendChild(row); });
+
+      const relBox = $("heroRelatedList"); relBox.innerHTML = "";
+      tracks.filter((_, i) => i !== currentIdx).slice(0, 4).forEach((tr) => {
+        const idx = tracks.indexOf(tr), b = document.createElement("button"); b.type = "button";
+        b.style.cssText = "display:flex;gap:8px;align-items:center;text-align:left;";
+        b.innerHTML = `<img src="${escapeHtml(tr.cover || fallbackImg)}" style="width:42px;height:42px;border-radius:3px;object-fit:cover;flex-shrink:0;" alt="" /><div style="min-width:0;"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tr.title)}</div><div style="font-size:11px;color:var(--muted);">${escapeHtml(tr.artist || "")}</div></div>`;
+        b.onclick = () => { selectTrack(idx, true); };
+        relBox.appendChild(b);
+      });
+
       $("miniCover").src = (t && (t.cover || t.bg)) || fallbackImg;
       $("miniTitle").textContent = t ? (t.title || "Sin título") : "Sin pista seleccionada";
       $("miniArtist").textContent = t ? (p.name || t.artist || "Artista") : "Abre Personalizar para subir audio";
@@ -1199,7 +1400,7 @@
     function swapTracks(a, b) { if (a < 0 || b < 0 || a >= tracks.length || b >= tracks.length) return; [tracks[a], tracks[b]] = [tracks[b], tracks[a]]; if (currentIdx === a) currentIdx = b; else if (currentIdx === b) currentIdx = a; renderQueueView(); renderStudioQueue(); saveState(); }
 
     function addAudioFiles(fileList, explicitArtistKey = "") {
-      const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg)$/i.test(f.name));
+      const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a)$/i.test(f.name));
       if (!files.length) return;
       const targetArtist = resolveArtistKey(explicitArtistKey || $("uploadArtistSelect")?.value || activeArtistKey || "");
       if (!targetArtist || !artistProfiles[targetArtist]) {
@@ -1219,22 +1420,30 @@
       selectTrack(firstIdx, true); renderStudioQueue(); saveState(); toast(`${files.length} pista(s) subida(s) a ${targetArtist}`);
     }
 
-    document.querySelectorAll(".rail-nav-btn").forEach((b) => b.onclick = () => switchNav(b.dataset.nav));
+    document.querySelectorAll(".sc-nav-btn").forEach((b) => b.onclick = () => switchNav(b.dataset.nav));
+    $("topLogoBtn").onclick = () => switchNav("inicio");
+    $("topSearchInput").oninput = (e) => {
+      searchQuery = e.target.value || "";
+      $("tabSearchInput").value = searchQuery;
+      if (activeNav !== "buscar" && activeNav !== "artistas") switchNav("buscar");
+      else renderTabView();
+    };
     document.querySelectorAll(".hub-tab-btn").forEach((b) => b.onclick = () => { activeHubTab = b.dataset.htab; document.querySelectorAll(".hub-tab-btn").forEach((x) => x.classList.toggle("active", x === b)); renderTabView(); });
-    $("tabSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; renderTabView(); };
+    $("tabSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; $("topSearchInput").value = searchQuery; renderTabView(); };
     $("homeOpenArtistsTabBtn").onclick = () => { activeHubTab = "artists"; switchNav("artistas"); };
     $("railOpenPlayerBtn").onclick = () => showStageOverlay("playerView");
+    $("miniExpandBtn").onclick = () => showStageOverlay("behindView");
     $("minimizePlayerBtn").onclick = () => showStageOverlay(null);
     $("openBehindBtn").onclick = () => { showStageOverlay("behindView"); syncDescriptionClampState((currentTrack() && currentTrack().description) || ""); };
     $("backFromBehindBtn").onclick = () => showStageOverlay("playerView");
     $("openArtistBtn").onclick = () => { activeArtistKey = resolveArtistKey((currentTrack() && currentTrack().artist) || activeArtistKey); renderArtistProfile(); showStageOverlay("artistView"); };
     $("behindOpenArtistBtn").onclick = $("openArtistBtn").onclick;
+    $("behindArtist").onclick = $("openArtistBtn").onclick;
     $("mainArtist").onclick = $("openArtistBtn").onclick;
     $("backFromArtistBtn").onclick = () => showStageOverlay(null);
     $("backFromAlbumBtn").onclick = () => showStageOverlay(null);
     $("railQueueBtn").onclick = () => { renderQueueView(); showStageOverlay("queueView"); };
     $("miniQueueBtn").onclick = $("railQueueBtn").onclick;
-    $("queueQuickBtn").onclick = $("railQueueBtn").onclick;
     $("closeQueueViewBtn").onclick = () => showStageOverlay(null);
     $("queueManageBtn").onclick = () => openStudio("queue");
     $("artistUploadTrackBtn").onclick = () => openStudio("queue", activeArtistKey);
@@ -1247,8 +1456,12 @@
     $("repostBtn").onclick = () => { const t = currentTrack(); if (t) { t.reposts += 1; render(); saveState(); } };
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado"); };
     $("shareBtn").onclick = () => toast("Enlace copiado");
+    $("heroShareBtn").onclick = () => toast("Enlace copiado");
+    $("heroMoreBtn").onclick = () => openStudio("track");
+    $("heroOpenStudioBtn").onclick = () => openStudio("track");
     $("toggleDescBtn").onclick = () => { const el = $("behindDesc"), btn = $("toggleDescBtn"); const exp = !btn.classList.contains("expanded"); btn.classList.toggle("expanded", exp); el.classList.toggle("clamped", !exp); $("toggleDescLabel").textContent = exp ? "Mostrar menos" : "Mostrar más"; };
     $("commentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("commentInput").value.trim(); if (!t || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("commentInput").value = ""; render(); saveState(); };
+    $("heroCommentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("heroCommentInput").value.trim(); if (!t || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("heroCommentInput").value = ""; render(); saveState(); };
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((b) => b.onclick = () => { $("commentInput").value += b.dataset.emoji; $("commentInput").focus(); });
     $("behindCover").onclick = () => { const t = currentTrack(); $("coverLightboxImg").src = (t && (t.cover || t.bg)) || fallbackImg; $("coverLightbox").classList.add("open"); };
     $("closeCoverLightboxBtn").onclick = () => $("coverLightbox").classList.remove("open");
@@ -1256,8 +1469,8 @@
     $("artistProfileRingBtn").onclick = () => openActivityModal(activeArtistKey);
     $("followArtistBtn").onclick = () => { const p = artistProfiles[activeArtistKey]; if (!p) return; p.following = !p.following; p.followers = Math.max(0, (p.followers || 0) + (p.following ? 1 : -1)); renderArtistProfile(); saveState(); };
     $("behindFollowBtn").onclick = $("followArtistBtn").onclick;
-    $("playAllBtn").onclick = () => { const fi = tracks.findIndex((tr) => resolveArtistKey(tr.artist) === activeArtistKey); if (fi >= 0) { selectTrack(fi, true); showStageOverlay("playerView"); } };
-    $("albumPlayAllBtn").onclick = () => { const al = albums.find((a) => a.id === activeAlbumId); const fi = al && al.trackIndices[0]; if (typeof fi === "number") { selectTrack(fi, true); showStageOverlay("playerView"); } };
+    $("playAllBtn").onclick = () => { const fi = tracks.findIndex((tr) => resolveArtistKey(tr.artist) === activeArtistKey); if (fi >= 0) { selectTrack(fi, true); showStageOverlay("behindView"); } };
+    $("albumPlayAllBtn").onclick = () => { const al = albums.find((a) => a.id === activeAlbumId); const fi = al && al.trackIndices[0]; if (typeof fi === "number") { selectTrack(fi, true); showStageOverlay("behindView"); } };
     $("shuffleBtn").onclick = () => { shuffleOn = !shuffleOn; toast(shuffleOn ? "Aleatorio ON" : "Aleatorio OFF"); };
     $("repeatBtn").onclick = () => { repeatMode = repeatMode === "none" ? "all" : (repeatMode === "all" ? "one" : "none"); toast(`Repetir: ${repeatMode}`); };
 
@@ -1358,10 +1571,15 @@
     const waveBox = $("waveBox");
     function seekFromPointer(x) { const t = currentTrack(); if (!t) return; const r = waveBox.getBoundingClientRect(), ratio = Math.min(1, Math.max(0, (x - r.left) / r.width)), dur = audioEl.duration && isFinite(audioEl.duration) ? audioEl.duration : t.duration; if (!dur) return; currentTime = ratio * dur; if (t.audioUrl) audioEl.currentTime = currentTime; drawWave(); }
     waveBox.onpointerdown = (e) => { isScrubbing = true; seekFromPointer(e.clientX); };
-    window.addEventListener("pointermove", (e) => { if (isScrubbing) seekFromPointer(e.clientX); });
-    window.addEventListener("pointerup", () => { isScrubbing = false; });
 
-    audioEl.ontimeupdate = () => { if (!isScrubbing) { currentTime = audioEl.currentTime; drawWave(); } };
+    const heroWaveBox = $("heroWaveBox");
+    function seekHeroFromPointer(x) { const t = currentTrack(); if (!t) return; const r = heroWaveBox.getBoundingClientRect(), ratio = Math.min(1, Math.max(0, (x - r.left) / r.width)), dur = audioEl.duration && isFinite(audioEl.duration) ? audioEl.duration : t.duration; if (!dur) return; currentTime = ratio * dur; if (t.audioUrl) audioEl.currentTime = currentTime; drawHeroWave(); drawWave(); }
+    heroWaveBox.onpointerdown = (e) => { isHeroScrubbing = true; seekHeroFromPointer(e.clientX); };
+
+    window.addEventListener("pointermove", (e) => { if (isScrubbing) seekFromPointer(e.clientX); if (isHeroScrubbing) seekHeroFromPointer(e.clientX); });
+    window.addEventListener("pointerup", () => { isScrubbing = false; isHeroScrubbing = false; });
+
+    audioEl.ontimeupdate = () => { if (!isScrubbing && !isHeroScrubbing) { currentTime = audioEl.currentTime; drawWave(); } };
     audioEl.onloadedmetadata = () => { const t = currentTrack(); if (t && isFinite(audioEl.duration)) { t.duration = audioEl.duration; render(); saveState(); } };
     audioEl.onended = () => { if (repeatMode === "one") { audioEl.currentTime = 0; audioEl.play().catch(() => {}); } else if (repeatMode === "all" || shuffleOn || currentIdx < tracks.length - 1) selectNextTrack(true); else { isPlaying = false; render(); } };
     $("dropZone").ondragover = (e) => e.preventDefault();
