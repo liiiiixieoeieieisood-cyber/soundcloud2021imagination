@@ -43,7 +43,6 @@
     }
     .verified-badge svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 3; fill: none; }
 
-    /* Cabecera superior fija tipo SoundCloud Desktop 2019/2021 (modo oscuro forzado) */
     .sc-topbar {
       position: fixed; top: 0; left: 0; right: 0; height: var(--top-h); z-index: 45;
       background: var(--bg-header); border-bottom: 1px solid var(--border);
@@ -80,14 +79,9 @@
     .sc-top-btn:hover { border-color: rgba(255,255,255,0.28); }
     .sc-top-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .desktop-shell {
-      position: fixed; inset: var(--top-h) 0 var(--dock-h) 0;
-      overflow: hidden; background: var(--bg);
-    }
-
+    .desktop-shell { position: fixed; inset: var(--top-h) 0 var(--dock-h) 0; overflow: hidden; background: var(--bg); }
     .main-stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
 
-    /* Home tipo Desktop (70% feed / 30% sidebar) */
     .home-view { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
     .home-scroll {
       flex: 1; overflow-y: auto; padding: 24px 16px 48px;
@@ -95,12 +89,8 @@
       max-width: 1240px; width: 100%; margin: 0 auto; align-items: start;
     }
     .home-main-col { min-width: 0; }
-    .home-side-col {
-      position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px;
-    }
-    .side-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px;
-    }
+    .home-side-col { position: sticky; top: 0; display: flex; flex-direction: column; gap: 14px; }
+    .side-box { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
     .side-box-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; }
     .side-stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
     .side-stat-val { font-size: 17px; font-weight: 800; color: #fff; }
@@ -141,7 +131,11 @@
     .hub-tab-btn { padding: 7px 14px; border-radius: 3px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .hub-tab-btn.active { background: var(--surface-2); color: #fff; }
 
-    /* Escenario / Player */
+    .profile-tabs-bar { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin: 12px 0 16px; overflow-x: auto; }
+    .profile-tab-btn { padding: 9px 2px; font-size: 13px; font-weight: 700; color: var(--muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+    .profile-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .repost-badge-line { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+
     .player-view { position: absolute; inset: 0; z-index: 20; display: none; flex-direction: column; justify-content: space-between; overflow: hidden; background: var(--bg); }
     .player-view.open { display: flex; }
     .stage-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
@@ -168,7 +162,6 @@
     .bottom-bar-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--text); }
     .bottom-bar-btn.liked { color: var(--accent); font-weight: 700; }
 
-    /* Vista de pista tipo captura 2019/2021 (Hero onda gigante + 2 columnas) */
     .behind-view, .artist-view, .album-view {
       position: absolute; inset: 0; z-index: 30; background: var(--bg);
       display: none; flex-direction: column; overflow: hidden;
@@ -193,69 +186,30 @@
     }
     .sc-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
     .sc-hero-left { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-    .sc-play-orange {
-      width: 58px; height: 58px; border-radius: 999px; background: #ff5500; color: #fff;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .sc-hero-artist-pill {
-      display: inline-block; background: rgba(0,0,0,0.78); color: #e5e5e5;
-      padding: 3px 8px; font-size: 13px; border-radius: 2px; margin-bottom: 4px; text-align: left;
-    }
-    .sc-hero-title-pill {
-      display: block; background: rgba(0,0,0,0.88); color: #fff;
-      padding: 5px 10px; font-size: 21px; font-weight: 600; border-radius: 2px; text-align: left;
-    }
+    .sc-play-orange { width: 58px; height: 58px; border-radius: 999px; background: #ff5500; color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+    .sc-hero-artist-pill { display: inline-block; background: rgba(0,0,0,0.78); color: #e5e5e5; padding: 3px 8px; font-size: 13px; border-radius: 2px; margin-bottom: 4px; text-align: left; }
+    .sc-hero-title-pill { display: block; background: rgba(0,0,0,0.88); color: #fff; padding: 5px 10px; font-size: 21px; font-weight: 600; border-radius: 2px; text-align: left; }
     .sc-hero-right-meta { text-align: right; flex-shrink: 0; }
     .sc-hero-date { font-size: 13px; color: #d4d4d8; }
-    .sc-hero-genre-pill {
-      display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px;
-      background: #3a3a42; color: #f4f4f5; font-size: 12px;
-    }
+    .sc-hero-genre-pill { display: inline-block; margin-top: 6px; padding: 3px 9px; border-radius: 999px; background: #3a3a42; color: #f4f4f5; font-size: 12px; }
     .sc-hero-wave-wrap { position: relative; margin-top: 10px; cursor: pointer; user-select: none; }
     .sc-hero-wave-canvas { width: 100%; height: 108px; display: block; }
-    .sc-hero-pins {
-      display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
-      margin-top: 6px; min-height: 20px; font-size: 11px; color: var(--muted);
-    }
-    .sc-pin-chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px;
-      padding: 1px 6px; font-size: 11px; color: #f4f4f5;
-    }
-    .sc-hero-cover {
-      width: 260px; height: 260px; object-fit: cover; border-radius: 2px;
-      background: #0d0d10; border: 1px solid var(--border); cursor: zoom-in;
-    }
+    .sc-hero-pins { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 6px; min-height: 20px; font-size: 11px; color: var(--muted); }
+    .sc-pin-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 3px; padding: 1px 6px; font-size: 11px; color: #f4f4f5; }
+    .sc-hero-cover { width: 260px; height: 260px; object-fit: cover; border-radius: 2px; background: #0d0d10; border: 1px solid var(--border); cursor: zoom-in; }
 
-    .sc-comment-bar {
-      display: flex; align-items: center; gap: 10px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
-      padding: 8px 10px; margin-top: 16px;
-    }
+    .sc-comment-bar { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; margin-top: 16px; }
     .sc-comment-avatar { width: 32px; height: 32px; border-radius: 2px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
-    .sc-comment-input {
-      flex: 1; background: #0e0e11; border: 1px solid var(--border); border-radius: 3px;
-      padding: 7px 10px; font-size: 13px; outline: none;
-    }
+    .sc-comment-input { flex: 1; background: #0e0e11; border: 1px solid var(--border); border-radius: 3px; padding: 7px 10px; font-size: 13px; outline: none; }
     .sc-comment-input:focus { border-color: var(--accent); }
 
-    .sc-action-metrics-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap;
-    }
+    .sc-action-metrics-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
     .sc-action-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .sc-act-btn {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 5px 10px; border-radius: 3px; background: var(--surface);
-      border: 1px solid var(--border); font-size: 12px; font-weight: 600;
-    }
+    .sc-act-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 3px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; font-weight: 600; }
     .sc-act-btn.liked { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .sc-metrics-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
-    .sc-two-cols {
-      display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px;
-      margin-top: 18px; align-items: start;
-    }
+    .sc-two-cols { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; margin-top: 18px; align-items: start; }
     .sc-artist-col-row { display: flex; gap: 18px; align-items: flex-start; }
     .sc-artist-side-card { width: 130px; flex-shrink: 0; text-align: center; }
     .sc-artist-side-avatar { width: 108px; height: 108px; border-radius: 999px; object-fit: cover; border: 1px solid var(--border); background: var(--surface); margin: 0 auto 8px; display: block; }
@@ -279,15 +233,9 @@
     .comment-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; margin-bottom: 7px; }
     .comment-ts { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
 
-    .sc-right-rail-card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 14px;
-    }
-    .sc-pro-cta {
-      display: inline-block; margin-top: 10px; background: var(--accent); color: #fff;
-      font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 3px;
-    }
+    .sc-right-rail-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 14px; }
+    .sc-pro-cta { display: inline-block; margin-top: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 7px 14px; border-radius: 3px; }
 
-    /* Perfil artista, álbum, cola */
     .artist-banner-wrap { position: relative; height: 210px; background: #141417; overflow: hidden; flex-shrink: 0; }
     .artist-banner { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75); display: block; }
     .artist-banner-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.12) 0%, rgba(11,11,13,0.95) 100%); pointer-events: none; }
@@ -338,59 +286,36 @@
     .album-check-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 4px; background: var(--bg); border: 1px solid var(--border); font-size: 13px; }
     .album-check-item input { width: auto; }
 
-    /* Playbar inferior fija tipo SoundCloud 2021 */
     .dock-wrap {
       position: fixed; left: 0; right: 0; bottom: 0; height: var(--dock-h); z-index: 45;
       background: var(--bg-header); border-top: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
     }
-    .dock-inner {
-      width: 100%; max-width: 1240px; height: 100%; padding: 0 18px;
-      display: flex; align-items: center; gap: 14px;
-    }
+    .dock-inner { width: 100%; max-width: 1240px; height: 100%; padding: 0 18px; display: flex; align-items: center; gap: 14px; }
     .dock-transport { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
-    .dock-icon-btn {
-      position: relative; width: 28px; height: 28px; display: grid; place-items: center;
-      color: #d4d4d8; border-radius: 4px;
-    }
+    .dock-icon-btn { position: relative; width: 28px; height: 28px; display: grid; place-items: center; color: #d4d4d8; border-radius: 4px; }
     .dock-icon-btn:hover { color: #fff; }
     .dock-icon-btn.active { color: var(--accent); }
-    .dock-repeat-one {
-      position: absolute; top: 1px; right: 1px; font-size: 9px; font-weight: 800;
-      line-height: 1; color: var(--accent);
-    }
-    .play-circle-white {
-      width: 38px; height: 38px; border-radius: 999px;
-      background: #fff; color: #000; display: grid; place-items: center; flex-shrink: 0;
-    }
+    .dock-repeat-one { position: absolute; top: 1px; right: 1px; font-size: 9px; font-weight: 800; line-height: 1; color: var(--accent); }
+    .play-circle-white { width: 38px; height: 38px; border-radius: 999px; background: #fff; color: #000; display: grid; place-items: center; flex-shrink: 0; }
 
-    .dock-timeline {
-      display: flex; align-items: center; gap: 10px;
-      flex: 1; min-width: 180px; max-width: 520px;
-      font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
-    }
+    .dock-timeline { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 180px; max-width: 520px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .dock-time-cur { color: var(--accent); flex-shrink: 0; }
     .dock-time-dur { color: #d4d4d8; flex-shrink: 0; }
-    .dock-progress-wrap {
-      position: relative; flex: 1; height: 18px; display: flex; align-items: center; cursor: pointer;
-    }
+    .dock-progress-wrap { position: relative; flex: 1; height: 18px; display: flex; align-items: center; cursor: pointer; }
     .dock-progress-track { width: 100%; height: 3px; background: rgba(255,255,255,0.24); border-radius: 2px; overflow: hidden; }
     .dock-progress-fill { height: 100%; width: 0%; background: var(--accent); }
 
     .dock-vol-wrap { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .volume-slider { width: 76px; accent-color: var(--accent); cursor: pointer; }
 
-    .dock-track-meta {
-      display: flex; align-items: center; gap: 10px;
-      min-width: 0; max-width: 260px; margin-left: auto; text-align: left;
-    }
+    .dock-track-meta { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 260px; margin-left: auto; text-align: left; }
     .dock-cover { width: 34px; height: 34px; border-radius: 2px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
     .dock-artist-line { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dock-title-line { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .dock-actions { display: flex; align-items: center; gap: 12px; margin-left: 10px; flex-shrink: 0; }
 
-    /* Modales */
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.82); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 20px; }
     .modal-backdrop.open { display: flex; }
     .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -440,10 +365,24 @@
       .dock-track-meta { max-width: 160px; }
       .volume-slider { width: 54px; }
     }
+  
+    .comment-reply { margin-left: 28px; border-left: 2px solid var(--accent); }
+    .mini-track-row { display: flex; gap: 10px; align-items: center; text-align: left; width: 100%; }
+    .mini-track-cover { width: 44px; height: 44px; border-radius: 3px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
+    .avatar-grid-8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 8px; }
+    .avatar-grid-8 img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); }
+    .playlist-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    .playlist-row:last-child { border-bottom: 0; }
+    .playlist-cover { width: 44px; height: 44px; border-radius: 3px; object-fit: cover; background: var(--surface-2); flex-shrink: 0; }
+    .support-card { background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%); border: 1px solid rgba(255,255,255,0.14); border-radius: 4px; padding: 14px; margin-bottom: 14px; }
+    .support-btn { display: block; width: 100%; text-align: center; margin-top: 10px; background: #fff; color: #0f172a; font-size: 12px; font-weight: 800; padding: 8px 12px; border-radius: 3px; }
+    .mobile-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .mobile-badge { padding: 5px 10px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); font-size: 11px; font-weight: 700; color: #e4e4e7; }
+    .rail-footer-links { font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 10px; }
+
   </style>
 </head>
 <body>
-  <!-- Cabecera superior fija tipo SoundCloud Desktop (modo oscuro forzado) -->
   <header class="sc-topbar">
     <div class="sc-topbar-inner">
       <button type="button" class="sc-logo-btn" id="topLogoBtn">SC 2021</button>
@@ -462,7 +401,6 @@
 
   <div class="desktop-shell">
     <main class="main-stage">
-      <!-- HOME -->
       <section class="home-view" id="homeView">
         <div class="home-scroll">
           <div class="home-main-col">
@@ -504,7 +442,6 @@
         </div>
       </section>
 
-      <!-- PESTAÑAS (Artists / Search / Library) -->
       <section class="tab-view" id="tabView">
         <header class="tab-top">
           <h2 id="tabViewTitle" style="font-size:18px;font-weight:800;"></h2>
@@ -526,7 +463,6 @@
         </div>
       </section>
 
-      <!-- ESCENARIO REPRODUCTOR -->
       <section class="player-view" id="playerView">
         <div class="stage-wrap" id="dropZone">
           <img id="bgImage" class="stage-media" alt="Fondo" />
@@ -577,7 +513,6 @@
         </section>
       </section>
 
-      <!-- VISTA DE PISTA ESTILO CAPTURA 2019/2021 (MODO OSCURO FORZADO) -->
       <section class="behind-view" id="behindView">
         <div class="behind-top">
           <button id="backFromBehindBtn" type="button" class="ghost-btn">← Escenario</button>
@@ -659,14 +594,34 @@
               </div>
 
               <aside>
-                <div class="sc-right-rail-card">
-                  <div style="font-size:14px;font-weight:700;margin-bottom:6px;">Archivo Desktop Dark</div>
-                  <div style="font-size:12px;color:var(--muted);line-height:1.45;">Modo oscuro forzado, ondas con marcas de tiempo y almacenamiento local en IndexedDB.</div>
-                  <button type="button" class="sc-pro-cta" id="heroOpenStudioBtn">Editar pista / JSON</button>
+                <div class="support-card">
+                  <div style="font-size:12px;line-height:1.45;color:#e2e8f0;">The COVID-19 virus has impacted the creative community around the world. Show support for your favorite creators.</div>
+                  <button type="button" class="support-btn" id="supportArtistBtn">Support hoshie star</button>
                 </div>
                 <div class="sc-right-rail-card">
-                  <div class="side-box-title">Siguiente en cola</div>
-                  <div id="heroRelatedList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                  <div class="side-box-title">Related tracks</div>
+                  <div id="heroRelatedList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                </div>
+                <div class="sc-right-rail-card">
+                  <div class="side-box-title">In playlists</div>
+                  <div id="heroPlaylistsList"></div>
+                </div>
+                <div class="sc-right-rail-card">
+                  <div class="side-box-title" id="heroLikesTitle">138 likes</div>
+                  <div class="avatar-grid-8" id="heroLikesGrid"></div>
+                </div>
+                <div class="sc-right-rail-card">
+                  <div class="side-box-title" id="heroRepostsTitle">18 reposts</div>
+                  <div class="avatar-grid-8" id="heroRepostsGrid"></div>
+                </div>
+                <div class="sc-right-rail-card">
+                  <div class="side-box-title">Go mobile</div>
+                  <div class="mobile-badges">
+                    <span class="mobile-badge">App Store</span>
+                    <span class="mobile-badge">Google Play</span>
+                  </div>
+                  <div class="rail-footer-links">Legal · Privacy · Cookie Policy · Imprint · Creator Resources · Language: English (US)</div>
+                  <button type="button" class="sc-pro-cta" id="heroOpenStudioBtn">Editar pista / JSON</button>
                 </div>
               </aside>
             </div>
@@ -674,7 +629,6 @@
         </div>
       </section>
 
-      <!-- PERFIL ARTISTA -->
       <section class="artist-view" id="artistView">
         <div class="behind-top">
           <button id="backFromArtistBtn" type="button" class="ghost-btn">← Volver</button>
@@ -707,17 +661,38 @@
               <button id="followArtistBtn" class="sc-follow-btn" type="button">Seguir</button>
             </div>
             <p id="artistProfileBio" class="artist-bio"></p>
-            <div id="spotlightSection" style="display:none;"><div class="archive-section-title"><span>Fijadas en spotlight</span></div><div class="spotlight-strip" id="spotlightList"></div></div>
-            <div class="archive-section-title"><span>Pistas populares</span></div>
-            <div id="popularTracksList"></div>
-            <div class="archive-section-title"><span>Pistas</span></div>
-            <div id="artistTracksList"></div>
-            <div id="artistAlbumsSection" style="display:none;"><div class="archive-section-title"><span>Álbumes</span></div><div class="spotlight-strip" id="artistAlbumsList"></div></div>
+
+            <div class="profile-tabs-bar" id="artistProfileTabs">
+              <button type="button" class="profile-tab-btn active" data-ptab="all">All</button>
+              <button type="button" class="profile-tab-btn" data-ptab="spotlight">Spotlight</button>
+              <button type="button" class="profile-tab-btn" data-ptab="tracks">Tracks</button>
+              <button type="button" class="profile-tab-btn" data-ptab="albums">Albums</button>
+            </div>
+
+            <div id="spotlightSection" style="display:none;">
+              <div class="archive-section-title"><span>Spotlight</span></div>
+              <div class="spotlight-strip" id="spotlightList"></div>
+            </div>
+            <div id="popularSection">
+              <div class="archive-section-title"><span>Popular tracks</span></div>
+              <div id="popularTracksList"></div>
+            </div>
+            <div id="recentSection">
+              <div class="archive-section-title"><span>Recent</span></div>
+              <div id="recentTracksList"></div>
+            </div>
+            <div id="artistTracksSection">
+              <div class="archive-section-title"><span>Tracks</span></div>
+              <div id="artistTracksList"></div>
+            </div>
+            <div id="artistAlbumsSection" style="display:none;">
+              <div class="archive-section-title"><span>Albums</span></div>
+              <div class="spotlight-strip" id="artistAlbumsList"></div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- ÁLBUM -->
       <section class="album-view" id="albumView">
         <div class="behind-top">
           <button id="backFromAlbumBtn" type="button" class="ghost-btn">← Volver</button>
@@ -745,7 +720,6 @@
         </div>
       </section>
 
-      <!-- COLA -->
       <section class="album-view" id="queueView" style="z-index:45;">
         <div class="behind-top">
           <div style="display:flex;align-items:center;gap:12px;">
@@ -772,47 +746,30 @@
     </main>
   </div>
 
-  <!-- MODALES -->
   <div class="modal-backdrop" id="activityModal">
     <div class="status-popover-card" id="activityModalCard"></div>
   </div>
 
-  <!-- PLAYBAR INFERIOR FIJA ESTILO 2021 -->
   <footer class="dock-wrap">
     <div class="dock-inner">
       <div class="dock-transport">
-        <button id="miniPrevBtn" class="dock-icon-btn" type="button" aria-label="Anterior">
-          <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-        </button>
-        <button id="miniPlayBtn" class="play-circle-white" type="button" aria-label="Reproducir o pausar">
-          <svg id="miniPlayIcon" class="icon-svg-fill" style="width:16px;height:16px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg>
-        </button>
-        <button id="miniNextBtn" class="dock-icon-btn" type="button" aria-label="Siguiente">
-          <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
-        <button id="dockShuffleBtn" class="dock-icon-btn" type="button" title="Aleatorio" aria-label="Aleatorio">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-        </button>
-        <button id="dockRepeatBtn" class="dock-icon-btn" type="button" title="Repetir" aria-label="Repetir">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-          <span class="dock-repeat-one" id="dockRepeatOne" style="display:none;">1</span>
-        </button>
+        <button id="miniPrevBtn" class="dock-icon-btn" type="button" aria-label="Anterior"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+        <button id="miniPlayBtn" class="play-circle-white" type="button" aria-label="Reproducir o pausar"><svg id="miniPlayIcon" class="icon-svg-fill" style="width:16px;height:16px;margin-left:2px;" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></svg></button>
+        <button id="miniNextBtn" class="dock-icon-btn" type="button" aria-label="Siguiente"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+        <button id="dockShuffleBtn" class="dock-icon-btn" type="button" title="Aleatorio" aria-label="Aleatorio"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+        <button id="dockRepeatBtn" class="dock-icon-btn" type="button" title="Repetir" aria-label="Repetir"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span class="dock-repeat-one" id="dockRepeatOne" style="display:none;">1</span></button>
       </div>
 
       <div class="dock-timeline">
         <span class="dock-time-cur" id="dockCurTime">0:00</span>
         <div class="dock-progress-wrap" id="dockProgressWrap" role="slider" aria-label="Progreso">
-          <div class="dock-progress-track">
-            <div class="dock-progress-fill" id="dockProgressFill"></div>
-          </div>
+          <div class="dock-progress-track"><div class="dock-progress-fill" id="dockProgressFill"></div></div>
         </div>
         <span class="dock-time-dur" id="dockDurTime">0:00</span>
       </div>
 
       <div class="dock-vol-wrap">
-        <button id="dockMuteBtn" class="dock-icon-btn" type="button" aria-label="Silenciar">
-          <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-        </button>
+        <button id="dockMuteBtn" class="dock-icon-btn" type="button" aria-label="Silenciar"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></button>
         <input id="volumeSlider" class="volume-slider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volumen" />
       </div>
 
@@ -825,20 +782,13 @@
       </button>
 
       <div class="dock-actions">
-        <button id="miniLikeBtn" class="dock-icon-btn" type="button" aria-label="Me gusta">
-          <svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        </button>
-        <button id="dockFollowBtn" class="dock-icon-btn" type="button" title="Seguir artista" aria-label="Seguir artista">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
-        </button>
-        <button id="miniQueueBtn" class="dock-icon-btn" type="button" title="Cola" aria-label="Cola">
-          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7M17 16l4 2-4 2v-4z"/></svg>
-        </button>
+        <button id="miniLikeBtn" class="dock-icon-btn" type="button" aria-label="Me gusta"><svg class="icon-svg-fill" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></button>
+        <button id="dockFollowBtn" class="dock-icon-btn" type="button" title="Seguir artista" aria-label="Seguir artista"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></button>
+        <button id="miniQueueBtn" class="dock-icon-btn" type="button" title="Cola" aria-label="Cola"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M4 6h11M4 12h11M4 18h7M17 16l4 2-4 2v-4z"/></svg></button>
       </div>
     </div>
   </footer>
 
-  <!-- MODAL NUEVO ARTISTA -->
   <div class="modal-backdrop" id="newArtistModal">
     <form class="modal-card" id="newArtistForm">
       <div style="display:flex;align-items:center;justify-content:space-between;"><h3 style="font-size:16px;">Añadir artista</h3><button type="button" id="closeNewArtistBtn" style="font-size:13px;color:var(--muted);">Cerrar</button></div>
@@ -853,7 +803,6 @@
     </form>
   </div>
 
-  <!-- MODAL STUDIO -->
   <div class="modal-backdrop" id="studioModal">
     <form class="modal-card" id="studioForm">
       <div style="display:flex;align-items:center;justify-content:space-between;"><h3 style="font-size:16px;">Personalizar</h3><button type="button" id="closeStudioBtn" style="font-size:13px;color:var(--muted);">Cerrar</button></div>
@@ -866,12 +815,12 @@
       </div>
       <div class="tab-panel active" id="tab-track">
         <label>Nombre de la canción</label><input name="title" />
-        <label>Artista (cuenta exacta)</label>
-        <select name="artistSelect" id="trackArtistSelect"></select>
+        <label>Artista (cuenta exacta)</label><select name="artistSelect" id="trackArtistSelect"></select>
         <div class="grid-2"><div><label>Género</label><input name="genre" /></div><div><label>Fecha</label><input name="releaseDate" /></div></div>
         <div class="grid-2"><div><label>Likes</label><input type="number" name="likes" min="0" /></div><div><label>Reposts</label><input type="number" name="reposts" min="0" /></div></div>
         <div><label>Reproducciones</label><input type="number" name="plays" min="0" /></div>
         <label class="check-row"><input type="checkbox" name="spotlight" /> Fijar en Spotlight del artista</label>
+        <label class="check-row"><input type="checkbox" name="commentsDisabled" /> Desactivar comentarios en esta pista</label>
         <label>Descripción (usa @handle para mencionar)</label><textarea name="description" rows="4"></textarea>
         <label>Cover (URL o archivo)</label><input name="coverUrl" /><input type="file" id="coverFile" accept="image/*" />
         <label>Fondo principal (URL o archivo)</label><input name="bgUrl" /><input type="file" id="bgFile" accept="image/*,video/*" />
@@ -947,7 +896,7 @@
     let artistActivity = [];
     let accounts = {}, activeAccountId = "default";
     let currentIdx = -1, activeArtistKey = "", activeAlbumId = "", editingProfileKey = "", editingAlbumId = "";
-    let activeHubTab = "artists", isPlaying = false, isSaved = false, shuffleOn = false, repeatMode = "none";
+    let activeHubTab = "artists", activeProfileTab = "all", isPlaying = false, isSaved = false, shuffleOn = false, repeatMode = "none";
     let zoomLevel = 1.25, currentTime = 0, activeNav = "inicio", isPlayerExpanded = false, searchQuery = "";
     let pendingTrackAudioFile = null, waveW = 0, waveH = 0, waveRefH = 0, isScrubbing = false, isHeroScrubbing = false, isDockScrubbing = false;
 
@@ -969,78 +918,208 @@
     const getArtistKeys = () => Object.keys(artistProfiles);
 
     const DEFAULT_SEED = {
-      artistProfiles: {
-        tr1st4n: {
-          name: "tr1st4n",
-          subtitle: "Archive Snapshot",
-          bio: "xoxo i really wanna die",
-          followers: 0,
-          followingCount: 0,
-          following: false,
-          verified: false,
-          avatar: "",
-          banner: ""
-        }
+      "artistProfiles": {
+            "hoshie star": {
+                  "name": "hoshie star",
+                  "subtitle": "SoundCloud Archive",
+                  "bio": "ft @roninkys",
+                  "followers": 715,
+                  "followingCount": 32,
+                  "following": false,
+                  "verified": false,
+                  "avatar": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%2318181c'/%3E%3C/svg%3E",
+                  "banner": ""
+            },
+            "tr1st4n": {
+                  "name": "tr1st4n",
+                  "subtitle": "Archive Snapshot",
+                  "bio": "xoxo i really wanna die",
+                  "followers": 0,
+                  "followingCount": 0,
+                  "following": false,
+                  "verified": false,
+                  "avatar": "",
+                  "banner": ""
+            }
       },
-      tracks: [
-        {
-          title: "xO xO i rlly wanna die,",
-          artist: "tr1st4n",
-          genre: "Dance & EDM",
-          tags: ["Dance & EDM", "tr1st4n", "archive"],
-          releaseDate: "1 month ago",
-          createdAt: Date.now(),
-          plays: 2180,
-          duration: 113,
-          likes: 86,
-          reposts: 7,
-          comments: [],
-          description: `xoxo i really wanna die
-i wanna cut my wrist i wanna fucking cry
-but i cant when im shinin in the club all night
-but i cant when im shinin in the club all night
-
-all alone cus nobody loves me
-i speak from my heart
-cus im rotting till i bleed
-
-i wanna overdose just so i can be free
-rip apart my body
-sip my blood like some tea
-
-when im not sober
-thats the only time i feel ok
-bouncing off the walls
-i dont feel ok today
-
-i know u like me`,
-          cover: fallbackImg,
-          avatar: "",
-          bg: fallbackImg,
-          audioId: "seed_tr1st4n_xoxo",
-          audioUrl: "",
-          liked: false,
-          spotlight: true
-        }
+      "tracks": [
+            {
+                  "title": "stay with me ft. ronin (prod. srdbeatz x 1luraz)",
+                  "artist": "hoshie star",
+                  "genre": "Dance & EDM",
+                  "tags": [
+                        "trap",
+                        "glo",
+                        "Dance & EDM"
+                  ],
+                  "releaseDate": "1 month ago",
+                  "createdAt": 1767200000000,
+                  "plays": 2990,
+                  "duration": 159,
+                  "likes": 138,
+                  "reposts": 18,
+                  "commentsDisabled": false,
+                  "description": "ft\n@roninkys",
+                  "cover": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%2318181c'/%3E%3C/svg%3E",
+                  "avatar": "",
+                  "bg": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%2318181c'/%3E%3C/svg%3E",
+                  "audioId": "seed_hoshie_stay_with_me",
+                  "audioUrl": "",
+                  "liked": false,
+                  "spotlight": true,
+                  "comments": [
+                        {
+                              "author": "frost",
+                              "time": 52,
+                              "dateLabel": "15 days ago",
+                              "text": "beat crazy vocals crazy"
+                        },
+                        {
+                              "author": "neioxo",
+                              "time": 9,
+                              "dateLabel": "28 days ago",
+                              "text": "*moan*"
+                        },
+                        {
+                              "author": "KANEDA7",
+                              "time": 9,
+                              "dateLabel": "25 days ago",
+                              "text": "@nneio *moans additionally in unison*"
+                        },
+                        {
+                              "author": "Rebzyyx",
+                              "time": 27,
+                              "dateLabel": "1 month ago",
+                              "text": "luvvvv"
+                        },
+                        {
+                              "author": "oryx",
+                              "time": 21,
+                              "dateLabel": "1 month ago",
+                              "text": "YUHHHH"
+                        },
+                        {
+                              "author": "vüll #lastkings",
+                              "time": 15,
+                              "dateLabel": "1 month ago",
+                              "text": "hard"
+                        },
+                        {
+                              "author": "neloxo",
+                              "time": 15,
+                              "dateLabel": "1 month ago",
+                              "text": "@vüllny duh its hoshie",
+                              "reply": true
+                        },
+                        {
+                              "author": "hoshie star",
+                              "time": 15,
+                              "dateLabel": "1 month ago",
+                              "text": "@nneio B)",
+                              "reply": true
+                        },
+                        {
+                              "author": "stitch",
+                              "time": 58,
+                              "dateLabel": "1 month ago",
+                              "text": "mi mi mi"
+                        },
+                        {
+                              "author": "sixteen",
+                              "time": 69,
+                              "dateLabel": "1 month ago",
+                              "text": "@roninkys: fact"
+                        }
+                  ],
+                  "playlists": [
+                        {
+                              "title": "jebeno",
+                              "owner": "Paolo TF Lanča",
+                              "likes": 0
+                        },
+                        {
+                              "title": "( ^ ◇ ^ )",
+                              "owner": "madis♡n",
+                              "likes": 2
+                        },
+                        {
+                              "title": "aphskdbwmdbf",
+                              "owner": "mello i Guess",
+                              "likes": 2
+                        }
+                  ],
+                  "relatedTracks": [
+                        {
+                              "title": "keep making mistakes",
+                              "artist": "osc",
+                              "plays": 7225,
+                              "likes": 303,
+                              "reposts": 23,
+                              "comments": 22
+                        },
+                        {
+                              "title": "IDGAF (Kaneda)",
+                              "artist": "8trxck",
+                              "plays": 1888,
+                              "likes": 110,
+                              "reposts": 15,
+                              "comments": 15
+                        },
+                        {
+                              "title": "In My Pocket",
+                              "artist": "syris",
+                              "plays": 6681,
+                              "likes": 236,
+                              "reposts": 28,
+                              "comments": 26
+                        }
+                  ]
+            },
+            {
+                  "title": "xO xO i rlly wanna die,",
+                  "artist": "tr1st4n",
+                  "genre": "Dance & EDM",
+                  "tags": [
+                        "Dance & EDM",
+                        "tr1st4n",
+                        "archive"
+                  ],
+                  "releaseDate": "1 month ago",
+                  "createdAt": 1767100000000,
+                  "plays": 2180,
+                  "duration": 113,
+                  "likes": 86,
+                  "reposts": 7,
+                  "comments": [],
+                  "commentsDisabled": false,
+                  "description": "xoxo i really wanna die",
+                  "cover": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%2318181c'/%3E%3C/svg%3E",
+                  "avatar": "",
+                  "bg": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Crect width='400' height='400' fill='%2318181c'/%3E%3C/svg%3E",
+                  "audioId": "seed_tr1st4n_xoxo",
+                  "audioUrl": "",
+                  "liked": false,
+                  "spotlight": true
+            }
       ],
-      albums: [],
-      artistActivity: [
-        {
-          id: "act_seed_tr1st4n",
-          artist: "tr1st4n",
-          type: "track",
-          title: "xO xO i rlly wanna die,",
-          targetIndex: 0,
-          dateLabel: "1 month ago",
-          at: Date.now()
-        }
+      "albums": [],
+      "artistActivity": [
+            {
+                  "id": "act_hoshie_stay",
+                  "artist": "hoshie star",
+                  "type": "track",
+                  "title": "stay with me ft. ronin (prod. srdbeatz x 1luraz)",
+                  "targetIndex": 0,
+                  "dateLabel": "1 month ago",
+                  "at": 1767200000000
+            }
       ],
-      currentIdx: 0,
-      activeArtistKey: "tr1st4n",
-      zoomLevel: 1.25,
-      shuffleOn: false,
-      repeatMode: "none"
-    };
+      "currentIdx": 0,
+      "activeArtistKey": "hoshie star",
+      "zoomLevel": 1.25,
+      "shuffleOn": false,
+      "repeatMode": "none"
+};
 
     function resolveArtistKey(rawName) {
       const target = String(rawName || "").trim().toLowerCase();
@@ -1103,27 +1182,21 @@ i know u like me`,
     function getArtistActivityList(key) {
       const canonicalKey = resolveArtistKey(key);
       if (!canonicalKey || !artistProfiles[canonicalKey]) return [];
-      const direct = artistActivity
-        .filter((a) => resolveArtistKey(a.artist) === canonicalKey)
-        .filter((a) => {
-          if (a.type === "album") return albums.some((al) => al.id === a.targetId && resolveArtistKey(al.artist) === canonicalKey);
-          if (a.type === "track") {
-            const tr = typeof a.targetIndex === "number" ? tracks[a.targetIndex] : null;
-            return Boolean(tr && resolveArtistKey(tr.artist) === canonicalKey);
-          }
-          return true;
-        });
+      const direct = artistActivity.filter((a) => resolveArtistKey(a.artist) === canonicalKey).filter((a) => {
+        if (a.type === "album") return albums.some((al) => al.id === a.targetId && resolveArtistKey(al.artist) === canonicalKey);
+        if (a.type === "track") {
+          const tr = typeof a.targetIndex === "number" ? tracks[a.targetIndex] : null;
+          return Boolean(tr && resolveArtistKey(tr.artist) === canonicalKey);
+        }
+        return true;
+      });
       if (direct.length) return direct;
       const out = [];
       tracks.forEach((tr, i) => {
-        if (resolveArtistKey(tr.artist) === canonicalKey) {
-          out.push({ type: "track", title: tr.title, targetIndex: i, dateLabel: tr.releaseDate || "", at: parsePublishedTimestamp(tr.releaseDate || tr.createdAt) });
-        }
+        if (resolveArtistKey(tr.artist) === canonicalKey) out.push({ type: "track", title: tr.title, targetIndex: i, dateLabel: tr.releaseDate || "", at: parsePublishedTimestamp(tr.releaseDate || tr.createdAt) });
       });
       albums.forEach((al) => {
-        if (resolveArtistKey(al.artist) === canonicalKey) {
-          out.push({ type: "album", title: al.title, targetId: al.id, dateLabel: al.year || "", at: parsePublishedTimestamp(al.year || al.createdAt) });
-        }
+        if (resolveArtistKey(al.artist) === canonicalKey) out.push({ type: "album", title: al.title, targetId: al.id, dateLabel: al.year || "", at: parsePublishedTimestamp(al.year || al.createdAt) });
       });
       return out.sort((a, b) => (b.at || 0) - (a.at || 0));
     }
@@ -1202,9 +1275,41 @@ i know u like me`,
       if (!data || typeof data !== "object") return;
       Object.keys(artistProfiles).forEach((k) => delete artistProfiles[k]);
       tracks.length = 0; albums.length = 0; artistActivity = [];
-      if (data.artistProfiles && typeof data.artistProfiles === "object") Object.assign(artistProfiles, data.artistProfiles);
-      if (Array.isArray(data.tracks)) data.tracks.forEach((tr, i) => tracks.push({ ...tr, artist: resolveArtistKey(tr.artist), createdAt: tr.createdAt || Date.now(), audioId: tr.audioId || createAudioId(String(i)), audioUrl: /^https?:\/\//i.test(tr.audioUrl || "") ? tr.audioUrl : "" }));
-      if (Array.isArray(data.albums)) data.albums.forEach((al, i) => albums.push({ id: al.id || `alb_${i}`, title: al.title || "Álbum", artist: resolveArtistKey(al.artist), year: al.year || "2021", createdAt: al.createdAt || Date.now(), cover: al.cover || "", bio: al.bio || "", trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices : [] }));
+
+      if (data.artistProfiles && typeof data.artistProfiles === "object") {
+        Object.entries(data.artistProfiles).forEach(([k, prof]) => {
+          const cleanKey = String(k || prof?.name || "").trim();
+          if (!cleanKey) return;
+          artistProfiles[cleanKey] = {
+            name: prof?.name || cleanKey,
+            subtitle: prof?.subtitle || "",
+            bio: prof?.bio || "",
+            followers: Number(prof?.followers || 0),
+            followingCount: Number(prof?.followingCount || 0),
+            following: Boolean(prof?.following),
+            verified: Boolean(prof?.verified),
+            avatar: typeof prof?.avatar === "string" ? prof.avatar : "",
+            banner: typeof prof?.banner === "string" ? prof.banner : ""
+          };
+        });
+      }
+      if (Array.isArray(data.tracks)) {
+        data.tracks.forEach((tr, i) => tracks.push({
+          ...tr,
+          artist: resolveArtistKey(tr.artist),
+          commentsDisabled: Boolean(tr.commentsDisabled),
+          createdAt: tr.createdAt || Date.now(),
+          audioId: tr.audioId || createAudioId(String(i)),
+          audioUrl: /^https?:\/\//i.test(tr.audioUrl || "") ? tr.audioUrl : ""
+        }));
+      }
+      if (Array.isArray(data.albums)) {
+        data.albums.forEach((al, i) => albums.push({
+          id: al.id || `alb_${i}`, title: al.title || "Álbum", artist: resolveArtistKey(al.artist),
+          year: al.year || "2021", createdAt: al.createdAt || Date.now(), cover: al.cover || "",
+          bio: al.bio || "", trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices : []
+        }));
+      }
       if (Array.isArray(data.artistActivity)) artistActivity = data.artistActivity.slice(0, 250);
       if (typeof data.zoomLevel === "number") zoomLevel = data.zoomLevel;
       shuffleOn = Boolean(data.shuffleOn);
@@ -1216,10 +1321,7 @@ i know u like me`,
       loadAccountsRegistry();
       let raw = localStorage.getItem(storageKeyForAccount(activeAccountId));
       if (!raw && activeAccountId === "default") raw = localStorage.getItem(LEGACY_STORAGE_KEY);
-      if (!raw) {
-        applyArchiveData(DEFAULT_SEED);
-        return;
-      }
+      if (!raw) { applyArchiveData(DEFAULT_SEED); return; }
       try { applyArchiveData(JSON.parse(raw)); } catch (_) { applyArchiveData(DEFAULT_SEED); }
     }
 
@@ -1310,12 +1412,9 @@ i know u like me`,
         ctx.fillStyle = active ? "rgba(255,85,0,0.32)" : "rgba(255,255,255,0.22)";
         ctx.fillRect(x, h * 0.88, Math.max(1.5, gap * 0.58), amp * 0.24);
       }
-      const pins = $("heroWavePins");
-      pins.innerHTML = "";
+      const pins = $("heroWavePins"); pins.innerHTML = "";
       (t && t.comments || []).slice(-8).forEach((c) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "sc-pin-chip";
+        const chip = document.createElement("button"); chip.type = "button"; chip.className = "sc-pin-chip";
         chip.textContent = `${fmtTime(c.time)} · ${c.text.slice(0, 18)}`;
         chip.onclick = () => { currentTime = c.time || 0; if (t.audioUrl) audioEl.currentTime = currentTime; drawHeroWave(); drawWave(); };
         pins.appendChild(chip);
@@ -1327,8 +1426,7 @@ i know u like me`,
       const tx = (0.5 - ratio) * Math.min(14, Math.max(4, (zoomLevel - 1) * 32));
       const transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scale(${zoomLevel})`;
       $("bgImage").style.transform = transform; $("bgVideo").style.transform = transform;
-      syncDockProgress();
-      drawHeroWave();
+      syncDockProgress(); drawHeroWave();
       if (!isPlayerExpanded) return;
       ensureWaveSizes();
       const ctx = $("waveCanvas").getContext("2d");
@@ -1345,15 +1443,23 @@ i know u like me`,
       $("timePill").textContent = `${fmtTime(currentTime)} | ${fmtTime(dur)}`;
     }
 
-    function renderTrackRows(container, list) {
+    function renderTrackRows(container, list, options = {}) {
       container.innerHTML = "";
       list.forEach((tr) => {
         const idx = tracks.indexOf(tr), active = idx === currentIdx && isPlaying, prof = ensureArtistProfile(tr.artist);
+        const isRepost = Boolean(tr.repostedBy || tr.isRepost);
+        const repostLabel = tr.repostedBy ? `↻ Reposted by ${tr.repostedBy}` : `↻ Reposted · ${fmtCount(tr.reposts)} reposts`;
+        const wrap = document.createElement("div");
         const row = document.createElement("div"); row.className = `archive-track-row ${active ? "playing" : ""}`;
         row.innerHTML = `<img class="archive-thumb" src="${escapeHtml(tr.cover || tr.bg || fallbackImg)}" alt="" /><button class="archive-row-main" type="button"><div class="archive-row-title">${escapeHtml(tr.title || "Sin título")}</div><div class="archive-row-artist">${escapeHtml(prof.name || tr.artist || "")}${verifiedBadgeHtml(prof.verified)}</div><div class="archive-row-meta">▶ ${fmtCount(tr.plays)} · ${fmtTime(tr.duration)} · ${escapeHtml(tr.releaseDate || "2021")}${tr.genre ? ` · ${escapeHtml(tr.genre)}` : ""}</div></button><button class="archive-row-play" type="button">${active ? "❚❚" : "▶"}</button>`;
         row.children[1].onclick = () => { selectTrack(idx, false); showStageOverlay("behindView"); };
         row.children[2].onclick = () => { if (idx === currentIdx) togglePlay(); else selectTrack(idx, true); };
-        container.appendChild(row);
+        if (isRepost) {
+          const badge = document.createElement("div"); badge.className = "repost-badge-line"; badge.textContent = repostLabel;
+          wrap.appendChild(badge);
+        }
+        wrap.appendChild(row);
+        container.appendChild(wrap);
       });
     }
 
@@ -1373,7 +1479,7 @@ i know u like me`,
       $("albumViewCover").src = al.cover || fallbackImg;
       $("albumViewTitle").textContent = al.title || "Álbum";
       $("albumViewArtist").textContent = al.artist || "Artista";
-      $("albumViewMeta").textContent = `${al.year || "2021"} · ${list.length} pistas`;
+      $("albumViewMeta").textContent = `${al.year || "2021"} · ${list.length} tracks`;
       $("albumViewBio").textContent = al.bio || ""; $("albumViewBio").style.display = al.bio ? "block" : "none";
       const box = $("albumTracklist"); box.innerHTML = "";
       list.forEach((tr, pos) => {
@@ -1475,13 +1581,30 @@ i know u like me`,
       $("artistProfileBio").textContent = p.bio || "Sin biografía.";
       $("followArtistBtn").classList.toggle("following", Boolean(p.following));
       $("followArtistBtn").textContent = p.following ? "Siguiendo" : "Seguir";
+
+      document.querySelectorAll("#artistProfileTabs .profile-tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.ptab === activeProfileTab));
+
       const pinned = list.filter((tr) => tr.spotlight), spot = $("spotlightList"); spot.innerHTML = "";
-      $("spotlightSection").style.display = pinned.length ? "block" : "none";
+      const showSpot = pinned.length && (activeProfileTab === "all" || activeProfileTab === "spotlight");
+      $("spotlightSection").style.display = showSpot ? "block" : "none";
       pinned.forEach((tr) => { const c = document.createElement("button"); c.type = "button"; c.className = "spotlight-card"; c.innerHTML = `<img class="spotlight-cover" src="${escapeHtml(tr.cover || fallbackImg)}" alt="" /><div class="spotlight-title">${escapeHtml(tr.title)}</div>`; c.onclick = () => { selectTrack(tracks.indexOf(tr), true); showStageOverlay("behindView"); }; spot.appendChild(c); });
+
+      $("popularSection").style.display = activeProfileTab === "all" ? "block" : "none";
       renderTrackRows($("popularTracksList"), [...list].sort((a, b) => (b.plays || 0) - (a.plays || 0)).slice(0, 4));
-      renderTrackRows($("artistTracksList"), list);
+
+      const recentList = [...list].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+      const hasExplicitReposts = recentList.some((tr) => Boolean(tr.repostedBy || tr.isRepost));
+      const showRecent = activeProfileTab === "all" && (hasExplicitReposts || recentList.length > 1);
+      $("recentSection").style.display = showRecent ? "block" : "none";
+      if (showRecent) renderTrackRows($("recentTracksList"), recentList);
+
+      const showTracks = activeProfileTab === "tracks";
+      $("artistTracksSection").style.display = showTracks ? "block" : "none";
+      if (showTracks) renderTrackRows($("artistTracksList"), list);
+
       const aList = albums.filter((al) => resolveArtistKey(al.artist) === activeArtistKey);
-      $("artistAlbumsSection").style.display = aList.length ? "block" : "none";
+      const showAlbums = aList.length && (activeProfileTab === "all" || activeProfileTab === "albums");
+      $("artistAlbumsSection").style.display = showAlbums ? "block" : "none";
       if (aList.length) renderAlbumCards($("artistAlbumsList"), aList);
     }
 
@@ -1536,17 +1659,58 @@ i know u like me`,
       syncDescriptionClampState(rawDesc);
       const tags = $("behindTags"); tags.innerHTML = "";
       (t && Array.isArray(t.tags) ? t.tags : []).forEach((tag) => { const s = document.createElement("span"); s.className = "tag-chip"; s.textContent = `#${cleanTag(tag)}`; tags.appendChild(s); });
+
+      const commentsDisabled = Boolean(t && t.commentsDisabled);
+      $("heroCommentForm").style.display = commentsDisabled ? "none" : "flex";
+      $("commentForm").style.display = commentsDisabled ? "none" : "flex";
       const cBox = $("behindCommentsList"); cBox.innerHTML = "";
-      (t && t.comments || []).forEach((c) => { const row = document.createElement("div"); row.className = "comment-item"; row.innerHTML = `<span><span class="comment-ts">${fmtTime(c.time)}</span>${escapeHtml(c.text)}</span>`; cBox.appendChild(row); });
+      if (commentsDisabled) {
+        cBox.innerHTML = '<div class="comment-item" style="color:var(--muted);">Comments are disabled for this track.</div>';
+      } else {
+        (t && t.comments || []).forEach((c) => {
+          const row = document.createElement("div");
+          row.className = `comment-item ${c.reply ? "comment-reply" : ""}`;
+          const who = c.author ? `<strong>${escapeHtml(c.author)}</strong> ` : "";
+          const when = c.dateLabel ? `<span style="color:var(--muted);font-size:11px;white-space:nowrap;">${escapeHtml(c.dateLabel)}</span>` : "";
+          row.innerHTML = `<span>${who}<span class="comment-ts">at ${fmtTime(c.time)}</span>${escapeHtml(c.text)}</span>${when}`;
+          cBox.appendChild(row);
+        });
+      }
 
       const relBox = $("heroRelatedList"); relBox.innerHTML = "";
-      tracks.filter((_, i) => i !== currentIdx).slice(0, 4).forEach((tr) => {
-        const idx = tracks.indexOf(tr), b = document.createElement("button"); b.type = "button";
-        b.style.cssText = "display:flex;gap:8px;align-items:center;text-align:left;";
-        b.innerHTML = `<img src="${escapeHtml(tr.cover || fallbackImg)}" style="width:42px;height:42px;border-radius:3px;object-fit:cover;flex-shrink:0;" alt="" /><div style="min-width:0;"><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tr.title)}</div><div style="font-size:11px;color:var(--muted);">${escapeHtml(tr.artist || "")}</div></div>`;
-        b.onclick = () => { selectTrack(idx, true); };
+      const relList = (t && Array.isArray(t.relatedTracks) && t.relatedTracks.length)
+        ? t.relatedTracks
+        : tracks.filter((_, i) => i !== currentIdx).slice(0, 4);
+      relList.forEach((tr) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "mini-track-row";
+        b.innerHTML = `<img class="mini-track-cover" src="${escapeHtml(tr.cover || fallbackImg)}" alt="" /><div style="min-width:0;"><div style="font-size:11px;color:var(--muted);">${escapeHtml(tr.artist || "")}</div><div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(tr.title)}</div><div style="font-size:11px;color:var(--muted);">▶ ${fmtCount(tr.plays || 0)} · ♥ ${fmtCount(tr.likes || 0)} · ↻ ${fmtCount(tr.reposts || 0)} · 💬 ${fmtCount(tr.comments || 0)}</div></div>`;
+        const idx = tracks.indexOf(tr);
+        if (idx >= 0) b.onclick = () => { selectTrack(idx, true); };
+        else b.onclick = () => toast(`Related: ${tr.artist} - ${tr.title}`);
         relBox.appendChild(b);
       });
+
+      const plBox = $("heroPlaylistsList"); plBox.innerHTML = "";
+      const plList = (t && Array.isArray(t.playlists)) ? t.playlists : [];
+      if (!plList.length) plBox.innerHTML = '<div style="font-size:12px;color:var(--muted);">Sin playlists</div>';
+      plList.forEach((pl) => {
+        const row = document.createElement("div"); row.className = "playlist-row";
+        row.innerHTML = `<img class="playlist-cover" src="${escapeHtml(pl.cover || fallbackImg)}" alt="" /><div style="min-width:0;"><div style="font-size:11px;color:var(--muted);">${escapeHtml(pl.owner || "")}</div><div style="font-size:12px;font-weight:700;">${escapeHtml(pl.title || "")}</div>${pl.likes ? `<div style="font-size:11px;color:var(--muted);">♥ ${fmtCount(pl.likes)}</div>` : ""}</div>`;
+        plBox.appendChild(row);
+      });
+
+      $("heroLikesTitle").textContent = `${fmtCount(t ? t.likes : 0)} likes`;
+      $("heroRepostsTitle").textContent = `${fmtCount(t ? t.reposts : 0)} reposts`;
+      const likesGrid = $("heroLikesGrid"), repostsGrid = $("heroRepostsGrid");
+      likesGrid.innerHTML = ""; repostsGrid.innerHTML = "";
+      for (let i = 0; i < 8; i++) {
+        const imgL = document.createElement("img"); imgL.src = fallbackImg; imgL.alt = ""; likesGrid.appendChild(imgL);
+        const imgR = document.createElement("img"); imgR.src = fallbackImg; imgR.alt = ""; repostsGrid.appendChild(imgR);
+      }
+      if ($("supportArtistBtn")) {
+        $("supportArtistBtn").textContent = `Support ${p.name || "artist"}`;
+        $("supportArtistBtn").onclick = () => toast(`Support link for ${p.name || "artist"}`);
+      }
 
       $("miniCover").src = (t && (t.cover || t.bg)) || fallbackImg;
       $("miniTitle").textContent = t ? (t.title || "Sin título") : "Sin pista seleccionada";
@@ -1571,17 +1735,13 @@ i know u like me`,
       const files = [...(fileList || [])].filter((f) => f.type.startsWith("audio/") || /\.(mp3|wav|ogg|m4a)$/i.test(f.name));
       if (!files.length) return;
       const targetArtist = resolveArtistKey(explicitArtistKey || $("uploadArtistSelect")?.value || activeArtistKey || "");
-      if (!targetArtist || !artistProfiles[targetArtist]) {
-        toast("Elige primero una cuenta de artista válida para subir la canción");
-        openStudio("queue");
-        return;
-      }
+      if (!targetArtist || !artistProfiles[targetArtist]) { toast("Elige primero una cuenta de artista válida para subir la canción"); openStudio("queue"); return; }
       const firstIdx = tracks.length;
       files.forEach((file, i) => {
         const audioId = createAudioId(`d_${i}`); saveTrackAudioBlob(audioId, file);
         const title = file.name.replace(/\.[^.]+$/, "");
         const trackIndex = tracks.length;
-        tracks.push({ title, artist: targetArtist, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false });
+        tracks.push({ title, artist: targetArtist, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], commentsDisabled: false, description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false });
         recordActivity(targetArtist, "track", { title, targetIndex, at: "2021" });
       });
       activeArtistKey = targetArtist;
@@ -1590,13 +1750,9 @@ i know u like me`,
 
     document.querySelectorAll(".sc-nav-btn").forEach((b) => b.onclick = () => switchNav(b.dataset.nav));
     $("topLogoBtn").onclick = () => switchNav("inicio");
-    $("topSearchInput").oninput = (e) => {
-      searchQuery = e.target.value || "";
-      $("tabSearchInput").value = searchQuery;
-      if (activeNav !== "buscar" && activeNav !== "artistas") switchNav("buscar");
-      else renderTabView();
-    };
+    $("topSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; $("tabSearchInput").value = searchQuery; if (activeNav !== "buscar" && activeNav !== "artistas") switchNav("buscar"); else renderTabView(); };
     document.querySelectorAll(".hub-tab-btn").forEach((b) => b.onclick = () => { activeHubTab = b.dataset.htab; document.querySelectorAll(".hub-tab-btn").forEach((x) => x.classList.toggle("active", x === b)); renderTabView(); });
+    document.querySelectorAll("#artistProfileTabs .profile-tab-btn").forEach((b) => b.onclick = () => { activeProfileTab = b.dataset.ptab; renderArtistProfile(); });
     $("tabSearchInput").oninput = (e) => { searchQuery = e.target.value || ""; $("topSearchInput").value = searchQuery; renderTabView(); };
     $("homeOpenArtistsTabBtn").onclick = () => { activeHubTab = "artists"; switchNav("artistas"); };
     $("railOpenPlayerBtn").onclick = () => showStageOverlay("playerView");
@@ -1604,7 +1760,7 @@ i know u like me`,
     $("minimizePlayerBtn").onclick = () => showStageOverlay(null);
     $("openBehindBtn").onclick = () => { showStageOverlay("behindView"); syncDescriptionClampState((currentTrack() && currentTrack().description) || ""); };
     $("backFromBehindBtn").onclick = () => showStageOverlay("playerView");
-    $("openArtistBtn").onclick = () => { activeArtistKey = resolveArtistKey((currentTrack() && currentTrack().artist) || activeArtistKey); renderArtistProfile(); showStageOverlay("artistView"); };
+    $("openArtistBtn").onclick = () => { activeArtistKey = resolveArtistKey((currentTrack() && currentTrack().artist) || activeArtistKey); activeProfileTab = "all"; renderArtistProfile(); showStageOverlay("artistView"); };
     $("behindOpenArtistBtn").onclick = $("openArtistBtn").onclick;
     $("behindArtist").onclick = $("openArtistBtn").onclick;
     $("mainArtist").onclick = $("openArtistBtn").onclick;
@@ -1629,8 +1785,8 @@ i know u like me`,
     $("heroMoreBtn").onclick = () => openStudio("track");
     $("heroOpenStudioBtn").onclick = () => openStudio("track");
     $("toggleDescBtn").onclick = () => { const el = $("behindDesc"), btn = $("toggleDescBtn"); const exp = !btn.classList.contains("expanded"); btn.classList.toggle("expanded", exp); el.classList.toggle("clamped", !exp); $("toggleDescLabel").textContent = exp ? "Mostrar menos" : "Mostrar más"; };
-    $("commentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("commentInput").value.trim(); if (!t || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("commentInput").value = ""; render(); saveState(); };
-    $("heroCommentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("heroCommentInput").value.trim(); if (!t || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("heroCommentInput").value = ""; render(); saveState(); };
+    $("commentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("commentInput").value.trim(); if (!t || t.commentsDisabled || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("commentInput").value = ""; render(); saveState(); };
+    $("heroCommentForm").onsubmit = (e) => { e.preventDefault(); const t = currentTrack(), val = $("heroCommentInput").value.trim(); if (!t || t.commentsDisabled || !val) return; t.comments.push({ time: Math.floor(currentTime || 0), text: val }); $("heroCommentInput").value = ""; render(); saveState(); };
     document.querySelectorAll("#commentForm button[data-emoji]").forEach((b) => b.onclick = () => { $("commentInput").value += b.dataset.emoji; $("commentInput").focus(); });
     $("behindCover").onclick = () => { const t = currentTrack(); $("coverLightboxImg").src = (t && (t.cover || t.bg)) || fallbackImg; $("coverLightbox").classList.add("open"); };
     $("closeCoverLightboxBtn").onclick = () => $("coverLightbox").classList.remove("open");
@@ -1669,7 +1825,9 @@ i know u like me`,
       populateArtistSelect($("trackArtistSelect"), targetArtist);
       populateArtistSelect($("uploadArtistSelect"), targetArtist);
       f.genre.value = (t && t.genre) || ""; f.releaseDate.value = (t && t.releaseDate) || "2021";
-      f.likes.value = (t && t.likes) || 0; f.reposts.value = (t && t.reposts) || 0; f.plays.value = (t && t.plays) || 0; f.spotlight.checked = Boolean(t && t.spotlight);
+      f.likes.value = (t && t.likes) || 0; f.reposts.value = (t && t.reposts) || 0; f.plays.value = (t && t.plays) || 0;
+      f.spotlight.checked = Boolean(t && t.spotlight);
+      f.commentsDisabled.checked = Boolean(t && t.commentsDisabled);
       f.description.value = (t && t.description) || ""; f.coverUrl.value = (t && t.cover) || ""; f.bgUrl.value = (t && t.bg) || "";
       f.audioUrl.value = (t && /^https?:\/\//i.test(t.audioUrl || "")) ? t.audioUrl : ""; f.tagsText.value = (t && t.tags ? t.tags : []).join(", ");
       refreshProfileSelect(targetArtist); refreshAlbumSelect(activeAlbumId); refreshAccountTab(); renderStudioQueue();
@@ -1692,17 +1850,11 @@ i know u like me`,
       const targetArtist = resolveArtistKey($("uploadArtistSelect").value || activeArtistKey || "");
       if (!targetArtist || !artistProfiles[targetArtist]) { toast("Elige una cuenta de artista primero"); return; }
       const trackIndex = tracks.length;
-      tracks.push({ title: "Nueva pista", artist: targetArtist, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("e"), audioUrl: "", liked: false, spotlight: false });
+      tracks.push({ title: "Nueva pista", artist: targetArtist, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], commentsDisabled: false, description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("e"), audioUrl: "", liked: false, spotlight: false });
       recordActivity(targetArtist, "track", { title: "Nueva pista", targetIndex, at: "2021" });
       selectTrack(trackIndex, false); renderStudioQueue(); saveState();
     };
-    $("cleanCacheBtn").onclick = () => {
-      localStorage.removeItem(storageKeyForAccount(activeAccountId));
-      applyArchiveData(DEFAULT_SEED);
-      saveState();
-      render();
-      toast("Caché restaurada al snapshot de tr1st4n");
-    };
+    $("cleanCacheBtn").onclick = () => { localStorage.removeItem(storageKeyForAccount(activeAccountId)); applyArchiveData(DEFAULT_SEED); saveState(); render(); toast("Caché restaurada al snapshot de tr1st4n"); };
     $("exportJsonBtn").onclick = () => { const b = new Blob([JSON.stringify(buildArchivePayload(), null, 2)], { type: "application/json" }); const u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = `sc-desktop-${activeAccountId}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
     $("importJsonFile").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { try { applyArchiveData(JSON.parse(String(r.result || "{}"))); saveState(); await hydrateTracksAudio(); render(); toast("JSON importado"); } catch (_) { toast("JSON inválido"); } }; r.readAsText(f); e.target.value = ""; };
     $("createAccountBtn").onclick = () => { const f = $("studioForm"), raw = (f.accountUsername.value || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, ""); if (!raw) return; const id = raw === "default" ? "default" : `acc_${raw}`; accounts[id] = { id, username: raw, displayName: (f.accountDisplayName.value || raw).trim(), pin: f.accountPin.value || "" }; activeAccountId = id; saveAccountsRegistry(); saveState(); refreshAccountTab(); render(); toast("Cuenta guardada"); };
@@ -1713,24 +1865,21 @@ i know u like me`,
       e.preventDefault(); const f = e.target; let t = currentTrack();
       const selectedTrackArtist = resolveArtistKey($("trackArtistSelect").value);
       if (!t && (f.title.value.trim() || selectedTrackArtist)) {
-        tracks.push({ title: "", artist: selectedTrackArtist, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("n"), audioUrl: "", liked: false, spotlight: false });
+        tracks.push({ title: "", artist: selectedTrackArtist, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], commentsDisabled: false, description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("n"), audioUrl: "", liked: false, spotlight: false });
         currentIdx = 0; t = tracks[0];
       }
       if (t) {
         const prevArtist = resolveArtistKey(t.artist);
-        t.title = f.title.value.trim();
-        t.artist = selectedTrackArtist;
+        t.title = f.title.value.trim(); t.artist = selectedTrackArtist;
         if (t.artist) ensureArtistProfile(t.artist);
         t.genre = f.genre.value.trim(); t.releaseDate = f.releaseDate.value.trim() || "2021";
         t.likes = Number(f.likes.value || 0); t.reposts = Number(f.reposts.value || 0); t.plays = Number(f.plays.value || 0);
-        t.spotlight = Boolean(f.spotlight.checked); t.description = f.description.value;
-        t.cover = f.coverUrl.value.trim(); t.bg = f.bgUrl.value.trim();
+        t.spotlight = Boolean(f.spotlight.checked); t.commentsDisabled = Boolean(f.commentsDisabled.checked);
+        t.description = f.description.value; t.cover = f.coverUrl.value.trim(); t.bg = f.bgUrl.value.trim();
         t.tags = f.tagsText.value.split(",").map(cleanTag).filter(Boolean);
         if (pendingTrackAudioFile) { await saveTrackAudioBlob(t.audioId, pendingTrackAudioFile); t.audioUrl = URL.createObjectURL(pendingTrackAudioFile); pendingTrackAudioFile = null; }
         else if (f.audioUrl.value.trim()) t.audioUrl = f.audioUrl.value.trim();
-        if (t.artist && (prevArtist !== t.artist || pendingTrackAudioFile)) {
-          recordActivity(t.artist, "track", { title: t.title || "Pista", targetIndex: currentIdx, at: t.releaseDate });
-        }
+        if (t.artist && (prevArtist !== t.artist || pendingTrackAudioFile)) recordActivity(t.artist, "track", { title: t.title || "Pista", targetIndex: currentIdx, at: t.releaseDate });
       }
       const pName = f.profileName.value.trim();
       if (editingProfileKey && artistProfiles[editingProfileKey]) {
