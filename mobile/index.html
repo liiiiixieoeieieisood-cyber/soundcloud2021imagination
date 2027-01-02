@@ -100,40 +100,39 @@
     .player-view {
       position: fixed; inset: 0; z-index: 20; height: 100dvh; width: 100%;
       display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-      background: #030305; transform: translateY(100%);
+      background: #000000; transform: translateY(100%);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none;
     }
     .player-view.open { transform: translateY(0); pointer-events: auto; }
 
-    .stage-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
-    .stage-media { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; filter: brightness(0.88) contrast(1.04); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    .stage-wrap { position: absolute; inset: 0; overflow: hidden; z-index: 0; background: #000; }
+    .stage-media { width: 100%; height: 100%; object-fit: cover; transform-origin: center; will-change: transform; filter: brightness(0.92) contrast(1.04); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     .stage-scrim {
       position: absolute; inset: 0;
       background:
-        radial-gradient(circle at 50% 42%, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.48) 100%),
-        linear-gradient(180deg, rgba(0,0,0,0.52) 0%, rgba(0,0,0,0.05) 35%, rgba(0,0,0,0.22) 64%, rgba(0,0,0,0.94) 100%);
+        linear-gradient(180deg, rgba(0,0,0,0.44) 0%, rgba(0,0,0,0.02) 28%, rgba(0,0,0,0.14) 66%, rgba(0,0,0,0.92) 100%);
       pointer-events: none;
     }
 
     .photo-hud-stack {
       position: fixed;
-      left: 12px;
-      top: calc(56px + env(safe-area-inset-top));
+      left: 16px;
+      top: calc(74px + env(safe-area-inset-top));
       z-index: 24;
       display: none;
       flex-direction: column;
       align-items: flex-start;
-      gap: 8px;
-      max-width: calc(100% - 24px);
+      gap: 7px;
+      max-width: calc(100% - 32px);
       pointer-events: none;
     }
     .player-view.open .photo-hud-stack { display: flex; }
     .photo-hud-artist {
       display: inline-flex;
       align-items: center;
-      background: rgba(14, 14, 16, 0.9);
+      background: rgba(18, 18, 22, 0.88);
       color: #f4f4f5;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 500;
       padding: 4px 8px;
       border-radius: 2px;
@@ -143,13 +142,13 @@
     }
     .photo-hud-title {
       display: inline-block;
-      background: rgba(12, 12, 14, 0.94);
+      background: rgba(10, 10, 13, 0.94);
       color: #ffffff;
-      font-size: 21px;
-      font-weight: 600;
-      padding: 5px 10px;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 6px 10px;
       border-radius: 2px;
-      line-height: 1.18;
+      line-height: 1.16;
       word-break: break-word;
     }
 
@@ -162,19 +161,22 @@
     .player-view.open .center-transport { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
     .player-view.open.show-transport .center-transport { opacity: 1; pointer-events: auto; }
 
-    .player-view.open .wave-box { height: 122px; margin-bottom: 18px; }
-    .player-view.open .wave-canvas { height: 74px; }
+    .player-view.open .top-bar {
+      padding: calc(18px + env(safe-area-inset-top)) 18px 10px;
+    }
+    .player-view.open .wave-box { height: 108px; margin-bottom: 14px; }
+    .player-view.open .wave-canvas { height: 62px; }
     .player-view.open .wave-reflection {
-      height: 46px;
-      opacity: 0.72;
+      height: 44px;
+      opacity: 0.44;
       filter: none;
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0));
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.05));
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.05));
     }
     .player-view.open .time-pill {
-      top: 74px;
+      top: 62px;
       transform: translate(-50%, -50%);
-      background: rgba(12, 12, 14, 0.92);
+      background: rgba(14, 14, 16, 0.94);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 3px;
       padding: 3px 9px;
@@ -182,24 +184,27 @@
       font-weight: 700;
     }
     .player-view.open .bottom-stack {
-      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      padding: 0 18px calc(22px + env(safe-area-inset-bottom));
       transform: none;
       animation: none;
     }
     .player-view.open .bottom-bar-88125 {
-      padding: 4px 10px 0;
+      padding: 6px 4px 2px;
+      justify-content: space-between;
       transform: none;
       animation: none;
     }
     .player-view.open #queueQuickBtn { display: none; }
-    .player-view.open #shareBtn { order: 3; }
-    .player-view.open #moreBtn { order: 4; }
+    .player-view.open #repostBtn { display: inline-flex; order: 3; }
+    .player-view.open #shareBtn { order: 4; }
+    .player-view.open #moreBtn { order: 5; }
     .player-view.open .bottom-bar-btn .bar-num { text-decoration: underline; text-underline-offset: 3px; }
+    #repostBtn { display: none; }
     .dock-wrap.player-expanded .nav-bar { display: none; }
 
     .top-bar { position: relative; z-index: 2; padding: calc(12px + env(safe-area-inset-top)) 14px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
-    .photo-top-icons { display: none; align-items: center; gap: 14px; }
+    .photo-top-icons { display: none; align-items: center; gap: 16px; }
     .photo-icon-btn { width: 34px; height: 34px; display: grid; place-items: center; color: #f4f4f5; }
     .photo-icon-btn.is-following { color: var(--accent); }
     .ghost-btn { padding: 7px 11px; border-radius: 999px; background: var(--glass); border: 1px solid var(--border); font-size: 12px; font-weight: 500; white-space: nowrap; backdrop-filter: blur(10px); transition: transform 0.14s ease, border-color 0.14s ease; }
@@ -247,8 +252,11 @@
     .bottom-bar-btn { display: inline-flex; align-items: center; gap: 6px; color: #f5f5f7; transition: transform 0.14s ease, color 0.14s ease; }
     .bottom-bar-btn:active { transform: scale(0.9); }
     .bottom-bar-btn.liked,
-    .bottom-bar-btn.liked svg { color: var(--accent); fill: var(--accent); font-weight: 600; }
-    .bottom-bar-btn.liked .bar-num { text-decoration: underline; text-underline-offset: 3px; }
+    .bottom-bar-btn.liked svg,
+    .bottom-bar-btn.reposted,
+    .bottom-bar-btn.reposted svg { color: var(--accent); fill: var(--accent); font-weight: 600; }
+    .bottom-bar-btn.liked .bar-num,
+    .bottom-bar-btn.reposted .bar-num { text-decoration: underline; text-underline-offset: 3px; }
 
     .tab-view { position: fixed; inset: 0; z-index: 15; background: var(--bg); display: none; flex-direction: column; overflow: hidden; }
     .tab-view.open { display: flex; }
@@ -687,7 +695,7 @@
             <svg class="icon-svg" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg>
           </button>
           <button class="photo-icon-btn" id="photoCollapseBtn" type="button" aria-label="Minimizar">
-            <svg class="icon-svg" style="width:24px;height:24px;" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+            <svg class="icon-svg" style="width:26px;height:26px;" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </div>
         <button class="ghost-btn" id="openStudioBtn" type="button">Personalizar</button>
@@ -720,6 +728,7 @@
       <div class="bottom-bar-88125">
         <button class="bottom-bar-btn" id="likeBtn" type="button"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span class="bar-num" id="likeCount">0</span></button>
         <button class="bottom-bar-btn" id="focusCommentBtn" type="button"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="bar-num" id="commentCount">0</span></button>
+        <button class="bottom-bar-btn" id="repostBtn" type="button" aria-label="Repost"><svg class="icon-svg" style="width:22px;height:22px;" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg><span class="bar-num" id="repostCount">0</span></button>
         <button class="bottom-bar-btn" id="shareBtn" type="button"><svg class="icon-svg" style="width:21px;height:21px;" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button>
         <button class="bottom-bar-btn" id="queueQuickBtn" type="button" aria-label="A continuación"><svg class="icon-svg" style="width:20px;height:20px;" viewBox="0 0 24 24"><path d="M4 6h12M4 12h12M4 18h8"/><path d="M16 15l5 3-5 3v-6z"/></svg></button>
         <button class="bottom-bar-btn" id="moreBtn" type="button"><svg class="icon-svg-fill" style="width:21px;height:21px;" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg></button>
@@ -1596,7 +1605,7 @@
       }
       if (Array.isArray(data.tracks)) data.tracks.forEach((tr, i) => {
         const canonicalArtist = tr && tr.artist ? (findArtistKeyByHandleOrName(tr.artist) || tr.artist) : "";
-        tracks.push({ ...tr, artist: canonicalArtist, comments: normalizeCommentsArray(tr && tr.comments), reactions: (tr && tr.reactions) || { "🔥": 0, "👏": 0, "🥺": 0 }, createdAt: tr && tr.createdAt ? tr.createdAt : Date.now(), audioId: (tr && tr.audioId) || createAudioId(String(i)), audioUrl: (tr && /^https?:\/\//i.test(tr.audioUrl || "")) ? tr.audioUrl : "" });
+        tracks.push({ ...tr, artist: canonicalArtist, comments: normalizeCommentsArray(tr && tr.comments), reactions: (tr && tr.reactions) || { "🔥": 0, "👏": 0, "🥺": 0 }, reposts: Number((tr && tr.reposts) || 0), reposted: Boolean(tr && tr.reposted), createdAt: tr && tr.createdAt ? tr.createdAt : Date.now(), audioId: (tr && tr.audioId) || createAudioId(String(i)), audioUrl: (tr && /^https?:\/\//i.test(tr.audioUrl || "")) ? tr.audioUrl : "" });
       });
       if (Array.isArray(data.albums)) data.albums.forEach((al, i) => { if (al) albums.push({ id: al.id || `alb_${Date.now()}_${i}`, title: al.title || "Álbum sin título", artist: al.artist ? (findArtistKeyByHandleOrName(al.artist) || al.artist) : "", year: al.year || "2021", createdAt: al.createdAt || Date.now(), cover: al.cover || "", bio: al.bio || "", trackIndices: Array.isArray(al.trackIndices) ? al.trackIndices.filter((n) => typeof n === "number") : [] }); });
       if (Array.isArray(data.artistActivity)) artistActivity = data.artistActivity.slice(0, 250);
@@ -1985,6 +1994,7 @@
       $("mainArtist").innerHTML = t && (profile.name || t.artist) ? `${escapeHtml(profile.name || t.artist)}${verifiedBadgeHtml(profile.verified)}${subBadgeHtml(profile.tier)}` : "";
       $("mainArtist").style.display = t && (profile.name || t.artist) ? "inline-flex" : "none";
       $("likeCount").textContent = t ? fmtCount(t.likes) : "0"; $("likeBtn").classList.toggle("liked", Boolean(t && t.liked));
+      $("repostCount").textContent = t ? fmtCount(t.reposts) : "0"; $("repostBtn").classList.toggle("reposted", Boolean(t && t.reposted));
       $("commentCount").textContent = t ? fmtCount((t.comments || []).length) : "0";
 
       const bgImg = $("bgImage"), bgVid = $("bgVideo"), bg = t ? t.bg : "";
@@ -2039,7 +2049,7 @@
         const audioId = createAudioId(`batch_${i}`);
         saveTrackAudioBlob(audioId, file);
         const title = file.name.replace(/\.[^.]+$/, ""), newIdx = tracks.length, now = Date.now();
-        tracks.push({ title, artist: targetArtistKey, genre: "", tags: [], releaseDate: "2021", createdAt: now, plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], reactions: { "🔥": 0, "👏": 0, "🥺": 0 }, description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false });
+        tracks.push({ title, artist: targetArtistKey, genre: "", tags: [], releaseDate: "2021", createdAt: now, plays: 0, duration: 0, likes: 0, reposts: 0, reposted: false, comments: [], reactions: { "🔥": 0, "👏": 0, "🥺": 0 }, description: "", cover: "", avatar: "", bg: "", audioId, audioUrl: URL.createObjectURL(file), liked: false, spotlight: false });
         recordActivity(targetArtistKey, "track", { title, targetIndex: newIdx, at: "2021" });
       });
       activeArtistKey = targetArtistKey;
@@ -2172,7 +2182,9 @@
       activeArtistKey = key; $("newArtistModal").classList.remove("open"); render(); saveState(); toast(`${name} creado`);
     };
     const toggleLike = () => { const t = currentTrack(); if (!t) return; t.liked = !t.liked; t.likes = Math.max(0, t.likes + (t.liked ? 1 : -1)); render(); saveState(); };
+    const toggleRepost = () => { const t = currentTrack(); if (!t) return; t.reposted = !t.reposted; t.reposts = Math.max(0, (t.reposts || 0) + (t.reposted ? 1 : -1)); render(); saveState(); toast(t.reposted ? "Repost hecho" : "Repost quitado"); };
     $("likeBtn").onclick = toggleLike; $("behindLikeBtn").onclick = toggleLike; $("miniLikeBtn").onclick = toggleLike;
+    $("repostBtn").onclick = toggleRepost;
     $("saveBtn").onclick = () => { isSaved = !isSaved; toast(isSaved ? "Guardado" : "Quitado de guardados"); };
     $("shareBtn").onclick = () => toast("Enlace copiado"); $("castBtn").onclick = () => toast("Buscando dispositivos");
     $("homeAccountBtn").onclick = () => openStudio("account"); $("homeStudioBtn").onclick = () => openStudio("track"); $("tabOpenStudioBtn").onclick = () => openStudio("track");
@@ -2287,7 +2299,7 @@
     $("trackAudioFile").onchange = (e) => { pendingTrackAudioFile = e.target.files?.[0] || null; $("trackAudioStatus").textContent = pendingTrackAudioFile ? `Archivo listo: ${pendingTrackAudioFile.name}` : ""; };
     $("artistAvatarFile").onchange = (e) => readDataUrl(e.target.files[0], (u) => { $("studioForm").profileAvatarUrl.value = u; }); $("artistBannerFile").onchange = (e) => readDataUrl(e.target.files[0], (u) => { $("studioForm").profileBannerUrl.value = u; });
     $("studioAudioFiles").onchange = (e) => addAudioFiles(e.target.files);
-    $("studioAddEmptyBtn").onclick = () => { const targetKey = ($("uploadTargetArtistSelect") && $("uploadTargetArtistSelect").value) || ""; tracks.push({ title: "", artist: targetKey, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], reactions: { "🔥": 0, "👏": 0, "🥺": 0 }, description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("empty"), audioUrl: "", liked: false, spotlight: false }); selectTrack(tracks.length - 1, false); renderStudioQueue(); saveState(); };
+    $("studioAddEmptyBtn").onclick = () => { const targetKey = ($("uploadTargetArtistSelect") && $("uploadTargetArtistSelect").value) || ""; tracks.push({ title: "", artist: targetKey, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, reposted: false, comments: [], reactions: { "🔥": 0, "👏": 0, "🥺": 0 }, description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("empty"), audioUrl: "", liked: false, spotlight: false }); selectTrack(tracks.length - 1, false); renderStudioQueue(); saveState(); };
 
     $("studioForm").onsubmit = async (e) => {
       e.preventDefault(); const f = e.target; let t = currentTrack();
@@ -2297,7 +2309,7 @@
         ? selectedAccountKey
         : resolveArtistAccountKey(typedArtist, false);
       const wasNewTrack = !t && (f.title.value.trim() || resolvedArtistKey);
-      if (wasNewTrack) { tracks.push({ title: f.title.value.trim(), artist: resolvedArtistKey, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, comments: [], reactions: { "🔥": 0, "👏": 0, "🥺": 0 }, description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("new"), audioUrl: "", liked: false, spotlight: false }); currentIdx = 0; t = tracks[0]; }
+      if (wasNewTrack) { tracks.push({ title: f.title.value.trim(), artist: resolvedArtistKey, genre: "", tags: [], releaseDate: "2021", createdAt: Date.now(), plays: 0, duration: 0, likes: 0, reposts: 0, reposted: false, comments: [], reactions: { "🔥": 0, "👏": 0, "🥺": 0 }, description: "", cover: "", avatar: "", bg: "", audioId: createAudioId("new"), audioUrl: "", liked: false, spotlight: false }); currentIdx = 0; t = tracks[0]; }
       if (t) {
         const prevArtistKey = findArtistKeyByHandleOrName(t.artist);
         t.title = f.title.value.trim();
@@ -2360,4 +2372,3 @@
   </script>
 </body>
 </html>
-p
